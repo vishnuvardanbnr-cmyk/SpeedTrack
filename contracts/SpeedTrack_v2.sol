@@ -182,13 +182,38 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
     event PoolOpened(uint256 indexed poolIndex, uint256 size, bool isGlobal, address owner);
     event RootLeaderGlobalEligible(address indexed rootLeader, uint256 currentGlobalPool);
     event ReferralCodeGenerated(address indexed user, string code, bool isRootLeader);
+    event BonusPoolContribution(uint256 amount, uint256 newBalance);
+    event BonusEligibilityPending(address indexed user, uint256 investmentAmount, uint256 deadline);
+    event BonusEligibilityConfirmed(address indexed user, uint256 eligibleAmount);
+    event BonusPoolDistributed(uint256 totalDistributed, uint256 eligibleCount);
+    event BonusReceived(address indexed user, uint256 amount);
+
+    // ============ BONUS POOL STRUCTURES ============
+    struct PendingBonusEntry {
+        address investor;
+        uint256 investmentAmount;
+        uint256 deadline;           // timestamp when eligibility expires
+        bool fulfilled;             // true if direct team investment matched
+    }
+    
+    // Bonus Pool State
+    uint256 public bonusPoolBalance;                              // Total USDT in bonus pool
+    PendingBonusEntry[] public pendingBonusEntries;              // All pending entries waiting for team investment
+    mapping(address => uint256[]) public userPendingBonusIndices; // User's pending entry indices
+    
+    // Eligible users ready for distribution
+    address[] public bonusEligibleUsers;                          // List of eligible users
+    mapping(address => uint256) public bonusEligibleAmount;       // User => total eligible amount
+    mapping(address => bool) public isInBonusEligibleList;        // Quick lookup
 
     uint256 public constant LEVEL_INCOME_PCT = 1200;
     uint256 public constant REWARD_PCT = 500;
     uint256 public constant CAPITAL_RETURN_PCT = 3333;
     uint256 public constant ST_LIQUIDITY_PCT = 1667;
-    uint256 public constant RESERVE_PCT = 3300;
+    uint256 public constant RESERVE_PCT = 2900;      // Reduced from 33% to 29%
+    uint256 public constant BONUS_POOL_PCT = 400;    // New 4% Bonus Pool
     uint256 public constant DAILY_ROI_PCT = 30;
+    uint256 public constant BONUS_ELIGIBILITY_WINDOW = 24 hours;
 
     uint256[] public levelPercents;
 
@@ -609,6 +634,15 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
             if (reserveAmt > 0) usdtToken.safeTransfer(reserveWallet, reserveAmt);
         }
         
+        // Bonus Pool contribution (4%) - stays in contract
+        {
+            uint256 bonusAmt = (_amount * BONUS_POOL_PCT) / 10000;
+            if (bonusAmt > 0) {
+                bonusPoolBalance += bonusAmt;
+                emit BonusPoolContribution(bonusAmt, bonusPoolBalance);
+            }
+        }
+        
         uint256 targetPool = NO_POOL;
         bool hasTarget = false;
         
@@ -688,8 +722,163 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
         _addTxRecord(msg.sender, _amount, TxType.Investment, _poolIndex, 0);
         emit InvestmentMade(msg.sender, _poolIndex, _amount);
         
+        // Bonus Pool Logic: Create pending entry for this investor
+        _createPendingBonusEntry(msg.sender, _amount);
+        
+        // Bonus Pool Logic: Check if this investment fulfills any pending entries from referrer
+        _checkAndFulfillBonusEligibility(msg.sender, _amount);
+        
         if (pool.currentFilled >= pool.size) {
             _processPoolFilled(_poolIndex);
+        }
+    }
+    
+    // ============ BONUS POOL FUNCTIONS ============
+    
+    function _createPendingBonusEntry(address _investor, uint256 _amount) internal {
+        uint256 deadline = block.timestamp + BONUS_ELIGIBILITY_WINDOW;
+        
+        PendingBonusEntry memory entry = PendingBonusEntry({
+            investor: _investor,
+            investmentAmount: _amount,
+            deadline: deadline,
+            fulfilled: false
+        });
+        
+        pendingBonusEntries.push(entry);
+        userPendingBonusIndices[_investor].push(pendingBonusEntries.length - 1);
+        
+        emit BonusEligibilityPending(_investor, _amount, deadline);
+    }
+    
+    function _checkAndFulfillBonusEligibility(address _investor, uint256 _investmentAmount) internal {
+        // Get the referrer of this investor (their sponsor)
+        address referrer = users[_investor].referrer;
+        if (referrer == address(0)) return;
+        
+        // Check all pending entries for the referrer
+        uint256[] storage pendingIndices = userPendingBonusIndices[referrer];
+        
+        for (uint256 i = 0; i < pendingIndices.length; i++) {
+            uint256 entryIndex = pendingIndices[i];
+            PendingBonusEntry storage entry = pendingBonusEntries[entryIndex];
+            
+            // Skip if already fulfilled or expired
+            if (entry.fulfilled || block.timestamp > entry.deadline) continue;
+            
+            // Check if this investment meets the requirement (>= investment amount)
+            if (_investmentAmount >= entry.investmentAmount) {
+                entry.fulfilled = true;
+                
+                // Add to eligible list with up to 100% of their investment
+                uint256 eligibleReward = entry.investmentAmount;
+                
+                if (!isInBonusEligibleList[referrer]) {
+                    bonusEligibleUsers.push(referrer);
+                    isInBonusEligibleList[referrer] = true;
+                }
+                bonusEligibleAmount[referrer] += eligibleReward;
+                
+                emit BonusEligibilityConfirmed(referrer, eligibleReward);
+            }
+        }
+    }
+    
+    // Admin function to distribute bonus pool equally to all eligible users
+    function distributeBonusPool() external onlyOwner nonReentrant {
+        uint256 eligibleCount = bonusEligibleUsers.length;
+        require(eligibleCount > 0, "No eligible users");
+        require(bonusPoolBalance > 0, "Bonus pool empty");
+        
+        // Calculate total eligible amount
+        uint256 totalEligibleAmount = 0;
+        for (uint256 i = 0; i < eligibleCount; i++) {
+            totalEligibleAmount += bonusEligibleAmount[bonusEligibleUsers[i]];
+        }
+        
+        // Distribute proportionally based on eligible amount, capped by pool balance
+        uint256 distributionAmount = bonusPoolBalance < totalEligibleAmount ? bonusPoolBalance : totalEligibleAmount;
+        uint256 distributed = 0;
+        
+        for (uint256 i = 0; i < eligibleCount; i++) {
+            address user = bonusEligibleUsers[i];
+            uint256 userEligible = bonusEligibleAmount[user];
+            
+            // Calculate user's share proportionally
+            uint256 userShare = (userEligible * distributionAmount) / totalEligibleAmount;
+            
+            // Cap at 100% of their eligible amount
+            if (userShare > userEligible) {
+                userShare = userEligible;
+            }
+            
+            if (userShare > 0) {
+                usdtToken.safeTransfer(user, userShare);
+                distributed += userShare;
+                emit BonusReceived(user, userShare);
+            }
+            
+            // Reset user's eligible amount
+            bonusEligibleAmount[user] = 0;
+            isInBonusEligibleList[user] = false;
+        }
+        
+        // Update bonus pool balance
+        bonusPoolBalance -= distributed;
+        
+        // Clear eligible users array
+        delete bonusEligibleUsers;
+        
+        emit BonusPoolDistributed(distributed, eligibleCount);
+    }
+    
+    // View function to get bonus pool info
+    function getBonusPoolInfo() external view returns (
+        uint256 balance,
+        uint256 eligibleUserCount,
+        uint256 totalEligibleAmount
+    ) {
+        balance = bonusPoolBalance;
+        eligibleUserCount = bonusEligibleUsers.length;
+        
+        for (uint256 i = 0; i < bonusEligibleUsers.length; i++) {
+            totalEligibleAmount += bonusEligibleAmount[bonusEligibleUsers[i]];
+        }
+    }
+    
+    // View function to get eligible users list with amounts
+    function getBonusEligibleUsers() external view returns (
+        address[] memory users_,
+        uint256[] memory amounts
+    ) {
+        uint256 count = bonusEligibleUsers.length;
+        users_ = new address[](count);
+        amounts = new uint256[](count);
+        
+        for (uint256 i = 0; i < count; i++) {
+            users_[i] = bonusEligibleUsers[i];
+            amounts[i] = bonusEligibleAmount[bonusEligibleUsers[i]];
+        }
+    }
+    
+    // View function to get user's pending bonus entries
+    function getUserPendingBonusEntries(address _user) external view returns (
+        uint256[] memory investmentAmounts,
+        uint256[] memory deadlines,
+        bool[] memory fulfilled
+    ) {
+        uint256[] storage indices = userPendingBonusIndices[_user];
+        uint256 count = indices.length;
+        
+        investmentAmounts = new uint256[](count);
+        deadlines = new uint256[](count);
+        fulfilled = new bool[](count);
+        
+        for (uint256 i = 0; i < count; i++) {
+            PendingBonusEntry storage entry = pendingBonusEntries[indices[i]];
+            investmentAmounts[i] = entry.investmentAmount;
+            deadlines[i] = entry.deadline;
+            fulfilled[i] = entry.fulfilled;
         }
     }
 
