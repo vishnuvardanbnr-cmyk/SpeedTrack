@@ -1,18 +1,19 @@
 import { useLocation } from "wouter";
 import { useWeb3 } from "@/lib/web3/Web3Context";
 import { useState, useEffect } from "react";
-import IconCircle from "@/components/speedtrack/ui/IconCircle";
 import Button from "@/components/speedtrack/ui/Button";
 
 export default function JoinNow() {
   const [, setLocation] = useLocation();
   const { isConnected, connect, account } = useWeb3();
   const [userStatus, setUserStatus] = useState<'unknown' | 'new' | 'registered' | 'activated'>('unknown');
+  const [currentStep, setCurrentStep] = useState(1);
 
   useEffect(() => {
     async function checkStatus() {
       if (!account || !isConnected) {
         setUserStatus('new');
+        setCurrentStep(1);
         return;
       }
 
@@ -22,19 +23,23 @@ export default function JoinNow() {
         const isRegistered = await isUserRegistered(account);
         if (!isRegistered) {
           setUserStatus('new');
+          setCurrentStep(2);
           return;
         }
         
         const isActivated = await checkAccountActivation(account);
         if (isActivated) {
           setUserStatus('activated');
+          setCurrentStep(4);
           return;
         }
 
         setUserStatus('registered');
+        setCurrentStep(3);
       } catch (error) {
         console.error('Error checking user status:', error);
         setUserStatus('new');
+        setCurrentStep(1);
       }
     }
 
@@ -55,20 +60,20 @@ export default function JoinNow() {
     }
   };
 
-  const features = [
-    { icon: "fa-check", text: "No Lock-in Period" },
-    { icon: "fa-check", text: "Instant Payouts" },
-    { icon: "fa-check", text: "100% Transparent" },
-    { icon: "fa-check", text: "24/7 Active" },
+  const steps = [
+    { num: 1, label: "Connect", icon: "fa-wallet" },
+    { num: 2, label: "Register", icon: "fa-user-plus" },
+    { num: 3, label: "Activate", icon: "fa-bolt" },
+    { num: 4, label: "Earn", icon: "fa-coins" }
   ];
 
   const getButtonText = () => {
-    if (!isConnected) return "Connect Wallet to Start";
+    if (!isConnected) return "Connect Wallet";
     switch (userStatus) {
       case 'new': return "Register Now";
       case 'registered': return "Activate Account";
       case 'activated': return "Go to Dashboard";
-      default: return "Join Now";
+      default: return "Get Started";
     }
   };
 
@@ -83,39 +88,82 @@ export default function JoinNow() {
   };
 
   return (
-    <section className="px-4 mb-6 pb-4">
-      <div className="bg-gradient-to-br from-neon-blue/10 via-electric-purple/10 to-green-400/10 rounded-2xl p-4 border border-neon-blue/20">
-        <div className="text-center">
-          <IconCircle size="lg" className="mx-auto mb-3">
-            <i className="fas fa-rocket text-xl text-neon-blue"></i>
-          </IconCircle>
+    <section className="relative px-6 py-16 overflow-hidden">
+      {/* Background */}
+      <div className="absolute inset-0 bg-gradient-to-b from-dark-primary via-[#0a0e1a] to-[#06080f]"></div>
+      
+      {/* Glow effects */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[300px] bg-neon-blue/5 rounded-full blur-[100px] pointer-events-none"></div>
 
-          <h2 className="text-lg font-orbitron font-bold mb-2">Start Your Journey</h2>
-          <p className="text-gray-400 text-xs mb-4 max-w-xs mx-auto">
-            Join thousands of investors earning through transparent blockchain technology.
-          </p>
+      <div className="relative z-10 max-w-xl mx-auto">
+        {/* Main card */}
+        <div className="relative p-8 rounded-3xl border border-neon-blue/20 bg-gradient-to-b from-neon-blue/5 to-transparent backdrop-blur-sm">
+          {/* Corner accents */}
+          <div className="absolute top-0 left-0 w-16 h-16 border-t-2 border-l-2 border-neon-blue/30 rounded-tl-3xl"></div>
+          <div className="absolute bottom-0 right-0 w-16 h-16 border-b-2 border-r-2 border-electric-purple/30 rounded-br-3xl"></div>
 
-          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 mb-4">
-            {features.map((feature) => (
-              <div key={feature.text} className="flex items-center gap-1">
-                <i className={`fas ${feature.icon} text-green-400 text-[10px]`}></i>
-                <span className="text-[10px] text-gray-400">{feature.text}</span>
+          <div className="text-center">
+            {/* Icon */}
+            <div className="relative mx-auto w-20 h-20 mb-6">
+              <div className="absolute inset-0 rounded-full bg-gradient-to-r from-neon-blue to-electric-purple p-[2px]">
+                <div className="w-full h-full rounded-full bg-[#0a0e1a] flex items-center justify-center">
+                  <i className="fas fa-rocket text-3xl text-neon-blue"></i>
+                </div>
               </div>
-            ))}
+            </div>
+
+            <h2 className="text-2xl md:text-3xl font-orbitron font-bold mb-3">
+              <span className="text-white">Ready to </span>
+              <span className="text-neon-blue">Begin?</span>
+            </h2>
+            
+            <p className="text-gray-400 text-sm mb-8 max-w-sm mx-auto">
+              Join thousands of investors already earning through our transparent blockchain platform.
+            </p>
+
+            {/* Progress steps */}
+            <div className="flex items-center justify-between mb-8 px-4">
+              {steps.map((step, index) => (
+                <div key={step.num} className="flex items-center">
+                  <div className={`flex flex-col items-center ${step.num <= currentStep ? 'opacity-100' : 'opacity-40'}`}>
+                    <div className={`w-10 h-10 rounded-full flex items-center justify-center mb-2 transition-all duration-300 ${
+                      step.num < currentStep 
+                        ? 'bg-green-500 text-white' 
+                        : step.num === currentStep 
+                          ? 'bg-neon-blue text-dark-primary' 
+                          : 'bg-gray-800 text-gray-500'
+                    }`}>
+                      {step.num < currentStep ? (
+                        <i className="fas fa-check text-sm"></i>
+                      ) : (
+                        <i className={`fas ${step.icon} text-sm`}></i>
+                      )}
+                    </div>
+                    <span className="text-[10px] text-gray-500">{step.label}</span>
+                  </div>
+                  {index < steps.length - 1 && (
+                    <div className={`w-8 h-0.5 mx-1 -mt-5 ${step.num < currentStep ? 'bg-green-500' : 'bg-gray-800'}`}></div>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            {/* CTA Button */}
+            <Button 
+              onClick={handleJoin}
+              className="w-full max-w-xs py-4 rounded-xl text-base font-bold shadow-neon-strong hover-glow transition-all duration-300"
+              data-testid="button-join-now"
+            >
+              <i className={`fas ${getButtonIcon()} mr-2`}></i>
+              {getButtonText()}
+            </Button>
+
+            {/* Security note */}
+            <div className="flex items-center justify-center gap-2 mt-6 text-gray-600">
+              <i className="fas fa-lock text-[10px]"></i>
+              <span className="text-[10px]">Secured by BSC blockchain technology</span>
+            </div>
           </div>
-
-          <Button 
-            onClick={handleJoin}
-            className="w-full max-w-[240px] py-3 rounded-xl text-sm font-semibold shadow-lg shadow-neon-blue/20"
-            data-testid="button-join-now"
-          >
-            <i className={`fas ${getButtonIcon()} mr-2`}></i>
-            {getButtonText()}
-          </Button>
-
-          <p className="text-gray-600 text-[10px] mt-3">
-            Secured by BSC Testnet blockchain
-          </p>
         </div>
       </div>
     </section>

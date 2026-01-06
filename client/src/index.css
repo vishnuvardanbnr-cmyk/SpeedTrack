@@ -404,7 +404,15 @@
   to { opacity: 1; transform: scale(1); }
 }
 
+@keyframes spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
 @layer utilities {
+  .animate-spin-slow {
+    animation: spin-slow 8s linear infinite;
+  }
   .glass-panel {
     background: rgba(0, 0, 0, 0.6);
     backdrop-filter: blur(20px);
