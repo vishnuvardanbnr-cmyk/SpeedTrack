@@ -259,22 +259,13 @@ export default function GlobalPoolStatus() {
           </div>
 
           {/* Status */}
-          <div className="flex items-center justify-between">
+          <div className="flex items-center">
             <div className="flex items-center space-x-2">
               <div className={`w-2 h-2 rounded-full ${poolInfo.isActive ? 'bg-green-400 animate-pulse' : 'bg-gray-400'}`}></div>
               <span className="text-sm text-gray-400">
                 {poolInfo.isActive ? 'Active & Accepting Investments' : 'Pool Completed'}
               </span>
             </div>
-            {poolInfo.isActive && isEligible && (
-              <button
-                onClick={() => window.location.href = '/trade'}
-                className="px-4 py-2 bg-gradient-to-r from-purple-500 to-blue-500 text-white text-sm font-medium rounded-lg hover:opacity-90 transition-opacity"
-                data-testid="button-invest-now"
-              >
-                Invest Now
-              </button>
-            )}
           </div>
         </div>
       </div>
