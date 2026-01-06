@@ -121,11 +121,15 @@ export async function getUserDetails(address: string) {
     // Get full user data using getUser
     const userData = await speedTrack.getUser(address);
     
+    // Extract country code and mobile number from userData
+    const countryCode = userData.countryCode || userData[2] || '';
+    const mobileNumber = userData.mobileNumber || userData[3] || '';
+    
     const result = {
       name: userData.name || userData[0] || '',
       email: userData.email || userData[1] || '',
-      countryCode: '',
-      mobileNumber: '',
+      countryCode: countryCode,
+      mobileNumber: countryCode && mobileNumber ? `${countryCode}${mobileNumber}` : mobileNumber,
       activationLevel: Number(baseInfo.activationLevel).toString(),
       referrer: baseInfo.referrer,
       referrerType: Number(baseInfo.referrerType),
