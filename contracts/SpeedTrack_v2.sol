@@ -165,7 +165,8 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
     mapping(string => address) public referralCodeToUser;
     mapping(address => string) public userToReferralCode;
     
-    uint256 public nextReferralCodeId;
+    uint256 private _randomNonce;  // For random number generation
+    mapping(uint256 => bool) public usedReferralCodes;  // Track used codes to prevent duplicates
     mapping(address => uint256) public rootLeaderPoolCount;
 
     event SponsorRegistered(address indexed user, address indexed referrer, ReferralType refType, string referralCode);
@@ -233,7 +234,7 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
         activationFees = [10, 20, 30, 50, 100];
         maxInvestments = [500, 1000, 2000, 5000, 10000];
         levelPercents = [4000, 2000, 1000, 400, 400, 400, 400, 400, 400, 600];
-        nextReferralCodeId = 1001;
+        _randomNonce = 1;
 
         users[msg.sender] = User({
             name: "Admin",
@@ -365,9 +366,10 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
         return referralCodeToUser[_code];
     }
 
-    // UPDATED: Generate referral code for any user
+    // UPDATED: Generate referral code with random 6-9 digit number
     function _generateReferralCode(address _user, bool _isRootLeader) internal {
-        string memory code = string(abi.encodePacked("ST", _uint2str(nextReferralCodeId)));
+        uint256 randomCode = _generateUniqueRandomCode();
+        string memory code = string(abi.encodePacked("ST", _uint2str(randomCode)));
         
         referralCodeToUser[code] = _user;
         userToReferralCode[_user] = code;
@@ -377,8 +379,37 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
             leaderToReferralCode[_user] = code;
         }
         
-        nextReferralCodeId++;
         emit ReferralCodeGenerated(_user, code, _isRootLeader);
+    }
+    
+    // Generate unique random 6-9 digit number
+    function _generateUniqueRandomCode() internal returns (uint256) {
+        uint256 randomCode;
+        uint256 attempts = 0;
+        uint256 maxAttempts = 100;  // Prevent infinite loop
+        
+        do {
+            // Generate pseudo-random number using multiple sources of entropy
+            randomCode = uint256(keccak256(abi.encodePacked(
+                block.timestamp,
+                block.prevrandao,
+                msg.sender,
+                _randomNonce,
+                blockhash(block.number - 1)
+            )));
+            
+            // Ensure 6-9 digits (100000 to 999999999)
+            // First get a number in range 0-899999999, then add 100000
+            randomCode = (randomCode % 899900000) + 100000;
+            
+            _randomNonce++;
+            attempts++;
+        } while (usedReferralCodes[randomCode] && attempts < maxAttempts);
+        
+        // Mark as used
+        usedReferralCodes[randomCode] = true;
+        
+        return randomCode;
     }
 
     // NEW: Get referral code for ANY user
