@@ -3,7 +3,6 @@
 import { useState, useMemo, useEffect } from "react";
 import { useWeb3 } from "@/lib/web3/Web3Context";
 import { getRecentActions, formatActionType, formatTimestamp } from "@/lib/web3/transactions";
-import TransactionSummary from "@/components/speedtrack/sections/transactions/TransactionSummary";
 import FilterControls from "@/components/speedtrack/sections/transactions/FilterControls";
 
 export default function TransactionsPage() {
@@ -81,7 +80,6 @@ export default function TransactionsPage() {
         </div>
       </header>
 
-      <TransactionSummary transactions={recentActions} />
       <FilterControls filters={filters} setFilters={setFilters} />
 
       <section className="px-4 mb-8">
