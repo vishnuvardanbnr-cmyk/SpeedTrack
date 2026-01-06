@@ -133,19 +133,11 @@ export default function ProfileCompleteModal({ isOpen, onClose, onSuccess }: Pro
             </div>
           </div>
 
-          <div className="flex gap-3 pt-4">
-            <Button
-              type="button"
-              onClick={onClose}
-              disabled={isSubmitting}
-              className="flex-1 bg-gray-700 hover:bg-gray-600"
-            >
-              Skip
-            </Button>
+          <div className="pt-4">
             <Button
               type="submit"
               disabled={isSubmitting}
-              className="flex-1"
+              className="w-full"
             >
               {isSubmitting ? (
                 <>
