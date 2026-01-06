@@ -41,15 +41,8 @@ export default function RecentTransactions({ filterDate }: RecentTransactionsPro
 
   return (
     <section className="px-4 mb-6">
-      <div className="flex items-center justify-between mb-3">
+      <div className="mb-3">
         <h3 className="text-base font-orbitron font-bold text-white">Recent Transactions</h3>
-        <button 
-          onClick={() => window.location.href = '/transactions'}
-          className="text-neon-blue text-xs font-medium"
-          data-testid="button-view-all-transactions"
-        >
-          View All <i className="fas fa-arrow-right ml-1 text-[10px]"></i>
-        </button>
       </div>
 
       {isLoading ? (
