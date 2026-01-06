@@ -14,22 +14,48 @@ interface ReferralLinkProps {
 export default function ReferralLink({ referralLink, shortLink, referralCode, isLoading }: ReferralLinkProps) {
   const [showQRModal, setShowQRModal] = useState(false);
 
-  const copyCode = () => {
+  const copyCode = async () => {
     if (!referralCode) {
       showToast("Please connect your wallet first", 'error');
       return;
     }
-    navigator.clipboard.writeText(referralCode);
-    showToast("Referral code copied!", 'success');
+    try {
+      await navigator.clipboard.writeText(referralCode);
+      showToast("Referral code copied!", 'success');
+    } catch (err) {
+      // Fallback for browsers that don't support clipboard API
+      const textArea = document.createElement('textarea');
+      textArea.value = referralCode;
+      textArea.style.position = 'fixed';
+      textArea.style.left = '-9999px';
+      document.body.appendChild(textArea);
+      textArea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textArea);
+      showToast("Referral code copied!", 'success');
+    }
   };
 
-  const copyLink = () => {
+  const copyLink = async () => {
     if (!referralLink) {
       showToast("Please connect your wallet first", 'error');
       return;
     }
-    navigator.clipboard.writeText(referralLink);
-    showToast("Referral link copied!", 'success');
+    try {
+      await navigator.clipboard.writeText(referralLink);
+      showToast("Referral link copied!", 'success');
+    } catch (err) {
+      // Fallback for browsers that don't support clipboard API
+      const textArea = document.createElement('textarea');
+      textArea.value = referralLink;
+      textArea.style.position = 'fixed';
+      textArea.style.left = '-9999px';
+      document.body.appendChild(textArea);
+      textArea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textArea);
+      showToast("Referral link copied!", 'success');
+    }
   };
 
   const shareToTelegram = () => {

@@ -220,12 +220,36 @@ function TradeContent() {
       await tx.wait();
       
       showToast("Investment successful!");
-      await refreshBalances();
+      
+      // Immediately refresh balances and pool info in parallel
+      const [_, updatedInfo] = await Promise.all([
+        refreshBalances(),
+        getUserCurrentPoolInfo(account)
+      ]);
+      
+      setPoolInfo(updatedInfo);
       setInvestAmount("");
       
-      // Refresh pool info
-      const updatedInfo = await getUserCurrentPoolInfo(account);
-      setPoolInfo(updatedInfo);
+      // Update pool progress immediately based on new info
+      if (updatedInfo.isRootLeader && updatedInfo.hasPersonalPool) {
+        const personalProgress = parseFloat(updatedInfo.personalPoolSize) > 0 
+          ? (parseFloat(updatedInfo.personalPoolFilled) / parseFloat(updatedInfo.personalPoolSize)) * 100 
+          : 0;
+        
+        if (personalProgress >= 100 && updatedInfo.showGlobalPool) {
+          const globalProgress = parseFloat(updatedInfo.globalPoolSize) > 0 
+            ? (parseFloat(updatedInfo.globalPoolFilled) / parseFloat(updatedInfo.globalPoolSize)) * 100 
+            : 0;
+          setCurrentPoolProgress(globalProgress);
+        } else {
+          setCurrentPoolProgress(personalProgress);
+        }
+      } else if (!updatedInfo.isRootLeader && updatedInfo.assignedPoolIndex > 0) {
+        const assignedProgress = parseFloat(updatedInfo.assignedPoolSize) > 0 
+          ? (parseFloat(updatedInfo.assignedPoolFilled) / parseFloat(updatedInfo.assignedPoolSize)) * 100 
+          : 0;
+        setCurrentPoolProgress(assignedProgress);
+      }
       
     } catch (error: any) {
       console.error("Investment error:", error);
