@@ -39,7 +39,7 @@ export default function Hero() {
   };
 
   const getButtonText = () => {
-    if (!isConnected) return "Connect Wallet & Start Racing";
+    if (!isConnected) return "Connect Wallet & Start";
     if (!isCorrectChain) return "Switch to BSC Testnet";
     if (isChecking) return "Checking Status...";
     if (isActivated) return "Go to Dashboard";
@@ -50,11 +50,11 @@ export default function Hero() {
     if (!isConnected) return "Connect your wallet to begin";
     if (!isCorrectChain) return "Please switch to BSC Testnet";
     if (isActivated) return `Connected: ${account?.slice(0, 6)}...${account?.slice(-4)}`;
-    return "Activation required to start racing";
+    return "Activation required to start";
   };
 
   return (
-    <section className="relative px-4 py-8 min-h-[450px] flex flex-col justify-center overflow-hidden bg-racing-gradient">
+    <section className="relative px-4 py-10 min-h-[480px] flex flex-col justify-center overflow-hidden bg-racing-gradient">
       {/* Animated speed lines background */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="speed-line w-48 top-[15%] left-0" style={{ animationDelay: '0s' }}></div>
@@ -77,20 +77,20 @@ export default function Hero() {
               <i className="fas fa-tachometer-alt text-3xl text-neon-blue glow-text"></i>
             </div>
           </div>
-          <div className="absolute -top-1 -right-1 w-8 h-8 rounded-full bg-gradient-to-r from-electric-purple to-pink-500 flex items-center justify-center shadow-lg shadow-electric-purple/50 animate-bounce">
-            <span className="text-white text-xs font-bold">2X</span>
+          <div className="absolute -top-1 -right-1 w-8 h-8 rounded-full bg-gradient-to-r from-green-400 to-emerald-500 flex items-center justify-center shadow-lg shadow-green-500/50 animate-bounce">
+            <i className="fas fa-bolt text-white text-xs"></i>
           </div>
         </div>
 
         {/* Animated headline */}
         <h1 className="text-2xl md:text-4xl font-orbitron font-bold mb-4 leading-tight animate-slide-up">
-          <span className="text-neon-blue glow-text">Double Your Speed,</span>
+          <span className="text-neon-blue glow-text">Accelerate Your Wealth</span>
           <br />
-          <span className="text-electric-purple glow-text-purple">Double Your Earnings</span>
+          <span className="text-electric-purple glow-text-purple">With Smart DeFi</span>
         </h1>
 
         <p className="text-gray-300 text-sm md:text-base mb-6 leading-relaxed max-w-md mx-auto animate-slide-up" style={{ animationDelay: '0.1s' }}>
-          Revolutionary 2X Pool system with automated cycles, blockchain transparency, and lightning speed returns.
+          Next-generation investment pools with automated cycles, instant rewards, and complete blockchain transparency.
         </p>
 
         {/* CTA Button with glow effect */}

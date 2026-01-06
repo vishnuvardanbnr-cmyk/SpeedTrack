@@ -59,7 +59,7 @@ export default function JoinNow() {
     { icon: "fa-check", text: "No Lock-in Period" },
     { icon: "fa-check", text: "Instant Payouts" },
     { icon: "fa-check", text: "100% Transparent" },
-    { icon: "fa-check", text: "24/7 Support" },
+    { icon: "fa-check", text: "24/7 Active" },
   ];
 
   const getButtonText = () => {
@@ -90,9 +90,9 @@ export default function JoinNow() {
             <i className="fas fa-rocket text-xl text-neon-blue"></i>
           </IconCircle>
 
-          <h2 className="text-lg font-orbitron font-bold mb-2">Ready to Start?</h2>
+          <h2 className="text-lg font-orbitron font-bold mb-2">Start Your Journey</h2>
           <p className="text-gray-400 text-xs mb-4 max-w-xs mx-auto">
-            Join thousands earning 2X returns through transparent blockchain.
+            Join thousands of investors earning through transparent blockchain technology.
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 mb-4">
