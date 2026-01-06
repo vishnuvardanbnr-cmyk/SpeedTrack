@@ -4,8 +4,6 @@ import { useWeb3 } from "@/lib/web3/Web3Context";
 import Header from "@/components/speedtrack/layout/Header";
 import Hero from "@/components/speedtrack/sections/Hero";
 import About from "@/components/speedtrack/sections/About";
-import Blockchain from "@/components/speedtrack/sections/Blockchain";
-import HowItWorks from "@/components/speedtrack/sections/HowItWorks";
 import JoinNow from "@/components/speedtrack/sections/JoinNow";
 import RegistrationModal from "@/components/speedtrack/modals/RegistrationModal";
 
@@ -125,8 +123,6 @@ export default function Home() {
       <Header />
       <Hero />
       <About />
-      <Blockchain />
-      <HowItWorks />
       <JoinNow />
 
       <RegistrationModal
