@@ -860,6 +860,10 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
             address poolOwner = pool.owner;
             if (users[poolOwner].isRootLeader) {
                 rootLeaderPoolCount[poolOwner]++;
+                
+                // FIX: Increment currentPersonalPoolIdx so Root Leader can invest in the next pool
+                users[poolOwner].currentPersonalPoolIdx++;
+                
                 if (rootLeaderPoolCount[poolOwner] >= PERSONAL_POOLS_LIMIT && !users[poolOwner].eligibleForGlobal) {
                     users[poolOwner].eligibleForGlobal = true;
                     emit RootLeaderGlobalEligible(poolOwner, currentGlobalPoolIndex);
