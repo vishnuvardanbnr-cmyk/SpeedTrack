@@ -252,8 +252,32 @@ export default function PoolProgress() {
   if (loading || !poolData) {
     return (
       <section className="px-4 mb-8">
-        <div className="bg-gradient-to-br from-gray-900 to-gray-800 rounded-3xl p-6 border border-gray-700">
-          <div className="text-center text-gray-400">Loading pool data...</div>
+        <div className="glass-card neon-border rounded-3xl p-6">
+          <div className="flex items-center justify-between mb-6">
+            <div>
+              <div className="h-6 w-40 skeleton rounded mb-2"></div>
+              <div className="h-4 w-24 skeleton rounded"></div>
+            </div>
+            <div className="text-right">
+              <div className="h-8 w-16 skeleton rounded mb-1"></div>
+              <div className="h-3 w-20 skeleton rounded"></div>
+            </div>
+          </div>
+          <div className="h-16 skeleton rounded-2xl mb-4"></div>
+          <div className="grid grid-cols-3 gap-4">
+            <div className="text-center">
+              <div className="h-6 w-12 skeleton rounded mx-auto mb-1"></div>
+              <div className="h-3 w-16 skeleton rounded mx-auto"></div>
+            </div>
+            <div className="text-center">
+              <div className="h-6 w-12 skeleton rounded mx-auto mb-1"></div>
+              <div className="h-3 w-16 skeleton rounded mx-auto"></div>
+            </div>
+            <div className="text-center">
+              <div className="h-6 w-12 skeleton rounded mx-auto mb-1"></div>
+              <div className="h-3 w-16 skeleton rounded mx-auto"></div>
+            </div>
+          </div>
         </div>
       </section>
     );
@@ -295,64 +319,70 @@ export default function PoolProgress() {
   const poolSubtitle = getPoolSubtitle();
   
   return (
-    <section className="px-4 mb-8">
-      <div className="bg-gradient-to-br from-gray-900 to-gray-800 rounded-3xl p-6 border border-gray-700">
-        <div className="flex items-center justify-between mb-6">
-          <div>
-            <h2 className="text-xl font-orbitron font-bold text-neon-blue">
-              {poolTitle}
-            </h2>
-            <p className="text-sm text-gray-400">{poolSubtitle}</p>
+    <section className="px-4 mb-8 animate-slide-up">
+      <div className="glass-card neon-border rounded-3xl p-6 relative overflow-hidden">
+        {/* Ambient glow effect */}
+        <div className="absolute top-0 right-0 w-32 h-32 bg-neon-blue/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div className="absolute bottom-0 left-0 w-32 h-32 bg-electric-purple/10 rounded-full blur-3xl pointer-events-none"></div>
+        
+        <div className="relative z-10">
+          <div className="flex items-center justify-between mb-6">
+            <div>
+              <h2 className="text-xl font-orbitron font-bold gradient-text glow-text">
+                {poolTitle}
+              </h2>
+              <p className="text-sm text-gray-400">{poolSubtitle}</p>
+            </div>
+            <div className="text-right">
+              <div className="text-3xl font-bold text-electric-purple glow-text-purple">{completion}%</div>
+              <div className="text-xs text-gray-400">Completion</div>
+            </div>
           </div>
-          <div className="text-right">
-            <div className="text-2xl font-bold text-electric-purple">{completion}%</div>
-            <div className="text-xs text-gray-400">Completion</div>
-          </div>
-        </div>
 
-        <div className="relative mb-6">
-          <div className="h-16 bg-gray-800 rounded-2xl overflow-hidden relative">
-            <div className="absolute inset-0 pool-progress-track opacity-30"></div>
-            <div
-              className="absolute left-0 top-0 h-full bg-gradient-to-r from-neon-blue via-electric-purple to-neon-blue rounded-2xl transition-all duration-1000 ease-out"
-              style={{ width: `${completion}%` }}
-            ></div>
+          <div className="relative mb-6">
+            <div className="h-16 bg-gray-800/80 rounded-2xl overflow-hidden relative border border-gray-700/50">
+              <div className="absolute inset-0 pool-progress-track opacity-20"></div>
+              <div
+                className="absolute left-0 top-0 h-full bg-gradient-to-r from-neon-blue via-electric-purple to-neon-blue rounded-2xl transition-all duration-1000 ease-out shadow-neon"
+                style={{ width: `${completion}%` }}
+              ></div>
 
-            <div
-              className="absolute top-1/2 transform -translate-y-1/2 transition-all duration-1000 ease-out animate-floating"
-              style={{ left: `${completion - 4}%` }}
-            >
-              <div className="w-8 h-8 bg-yellow-400 rounded-full flex items-center justify-center border-2 border-white">
-                <i className="fas fa-car text-dark-primary text-sm"></i>
+              <div
+                className="absolute top-1/2 transform -translate-y-1/2 transition-all duration-1000 ease-out"
+                style={{ left: `calc(${Math.max(completion, 5)}% - 16px)` }}
+              >
+                <div className="w-8 h-8 bg-gradient-to-r from-yellow-400 to-orange-500 rounded-full flex items-center justify-center border-2 border-white shadow-lg animate-pulse-glow">
+                  <i className="fas fa-car text-dark-primary text-sm"></i>
+                </div>
               </div>
+
+              <div className="absolute top-0 left-1/4 w-[2px] h-full bg-gray-600/50"></div>
+              <div className="absolute top-0 left-1/2 w-[2px] h-full bg-gray-600/50"></div>
+              <div className="absolute top-0 left-3/4 w-[2px] h-full bg-gray-600/50"></div>
             </div>
 
-            <div className="absolute top-0 left-1/4 w-1 h-full bg-gray-600 opacity-50"></div>
-            <div className="absolute top-0 left-1/2 w-1 h-full bg-gray-600 opacity-50"></div>
-            <div className="absolute top-0 left-3/4 w-1 h-full bg-gray-600 opacity-50"></div>
+            <div className="flex justify-between mt-2 text-xs text-gray-500">
+              <span>Start</span>
+              <span>25%</span>
+              <span>50%</span>
+              <span>75%</span>
+              <span>Finish</span>
+            </div>
           </div>
 
-          <div className="flex justify-between mt-2 text-xs text-gray-400">
-            <span>Start</span>
-            <span>25%</span>
-            <span>50%</span>
-            <span>75%</span>
-            <span>Finish</span>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-3 gap-4">
-          <div className="text-center">
-            <div className="text-lg font-bold text-neon-blue">{currentAmount.toFixed(0)}</div>
-            <div className="text-xs text-gray-400">Filled (USDT)</div>
-          </div>
-          <div className="text-center">
-            <div className="text-lg font-bold text-electric-purple">{capacity.toFixed(0)}</div>
-            <div className="text-xs text-gray-400">Capacity (USDT)</div>
-          </div>
-          <div className="text-center">
-            <div className="text-lg font-bold text-green-400">{timeLeft}</div>
-            <div className="text-xs text-gray-400">Status</div>
+          <div className="grid grid-cols-3 gap-3">
+            <div className="text-center p-3 bg-gray-800/50 rounded-xl border border-gray-700/30">
+              <div className="text-lg font-bold text-neon-blue">{currentAmount.toFixed(0)}</div>
+              <div className="text-[10px] text-gray-400">Filled (USDT)</div>
+            </div>
+            <div className="text-center p-3 bg-gray-800/50 rounded-xl border border-gray-700/30">
+              <div className="text-lg font-bold text-electric-purple">{capacity.toFixed(0)}</div>
+              <div className="text-[10px] text-gray-400">Capacity (USDT)</div>
+            </div>
+            <div className="text-center p-3 bg-gray-800/50 rounded-xl border border-gray-700/30">
+              <div className={`text-lg font-bold ${poolData.filled ? 'text-yellow-400' : 'text-green-400'}`}>{timeLeft}</div>
+              <div className="text-[10px] text-gray-400">Status</div>
+            </div>
           </div>
         </div>
       </div>
