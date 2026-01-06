@@ -132,9 +132,9 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
     }
 
     mapping(address => address[]) public directReferrals;
-    mapping(address => uint256[10]) public levelTeamCount;
+    mapping(address => uint256[12]) public levelTeamCount;
     mapping(address => uint256) public totalTeamSize;
-    mapping(address => uint256[10]) public levelIncome;
+    mapping(address => uint256[12]) public levelIncome;
     mapping(address => uint256) public totalLevelIncomeEarned;
     
     mapping(address => TxRecord[]) public userTxRecords;
@@ -207,11 +207,11 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
     mapping(address => uint256) public bonusEligibleAmount;       // User => total eligible amount
     mapping(address => bool) public isInBonusEligibleList;        // Quick lookup
 
-    uint256 public constant LEVEL_INCOME_PCT = 1200;
+    uint256 public constant LEVEL_INCOME_PCT = 1600;   // Updated to 16%
     uint256 public constant REWARD_PCT = 500;
     uint256 public constant CAPITAL_RETURN_PCT = 3333;
     uint256 public constant ST_LIQUIDITY_PCT = 1667;
-    uint256 public constant RESERVE_PCT = 2900;      // Reduced from 33% to 29%
+    uint256 public constant RESERVE_PCT = 2500;       // Updated to 25%
     uint256 public constant BONUS_POOL_PCT = 400;    // New 4% Bonus Pool
     uint256 public constant DAILY_ROI_PCT = 30;
     uint256 public constant BONUS_ELIGIBILITY_WINDOW = 24 hours;
@@ -233,7 +233,10 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
 
         activationFees = [10, 20, 30, 50, 100];
         maxInvestments = [500, 1000, 2000, 5000, 10000];
-        levelPercents = [4000, 2000, 1000, 400, 400, 400, 400, 400, 400, 600];
+        // Level percentages (of the 16% level income):
+        // L1: 7%, L2: 3%, L3: 1%, L4: 1%, L5-12: 0.5% each
+        // Stored as basis points of 16%: 7/16=4375, 3/16=1875, 1/16=625, 0.5/16=312.5 (use 313)
+        levelPercents = [4375, 1875, 625, 625, 313, 313, 313, 313, 313, 313, 313, 312];
         _randomNonce = 1;
 
         users[msg.sender] = User({
@@ -432,7 +435,7 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
 
     function _updateLevelCounts(address _directReferrer) internal {
         address upline = _directReferrer;
-        for (uint256 lvl = 0; lvl < 10 && upline != address(0); lvl++) {
+        for (uint256 lvl = 0; lvl < 12 && upline != address(0); lvl++) {
             levelTeamCount[upline][lvl] += 1;
             totalTeamSize[upline] += 1;
             upline = users[upline].referrer;
@@ -447,7 +450,7 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
         return directReferrals[_user];
     }
     
-    function getLevelCounts(address _user) external view returns (uint256[10] memory) {
+    function getLevelCounts(address _user) external view returns (uint256[12] memory) {
         return levelTeamCount[_user];
     }
     
@@ -455,7 +458,7 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
         return totalTeamSize[_user];
     }
     
-    function getLevelIncomes(address _user) external view returns (uint256[10] memory) {
+    function getLevelIncomes(address _user) external view returns (uint256[12] memory) {
         return levelIncome[_user];
     }
     
