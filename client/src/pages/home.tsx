@@ -3,8 +3,6 @@ import { useLocation } from "wouter";
 import { useWeb3 } from "@/lib/web3/Web3Context";
 import Header from "@/components/speedtrack/layout/Header";
 import Hero from "@/components/speedtrack/sections/Hero";
-import Stats from "@/components/speedtrack/sections/Stats";
-import PoolFlow from "@/components/speedtrack/sections/PoolFlow";
 import About from "@/components/speedtrack/sections/About";
 import Blockchain from "@/components/speedtrack/sections/Blockchain";
 import HowItWorks from "@/components/speedtrack/sections/HowItWorks";
@@ -126,8 +124,6 @@ export default function Home() {
     <main>
       <Header />
       <Hero />
-      <Stats />
-      <PoolFlow />
       <About />
       <Blockchain />
       <HowItWorks />
