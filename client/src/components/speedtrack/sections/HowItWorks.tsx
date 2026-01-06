@@ -40,39 +40,39 @@ export default function HowItWorks() {
   ];
 
   return (
-    <section className="px-4 mb-8">
-      <div className="text-center mb-6">
-        <h2 className="text-2xl font-orbitron font-bold mb-3">How It Works</h2>
-        <p className="text-gray-300 text-sm">Simple 4-step process to start earning</p>
+    <section className="px-4 mb-6">
+      <div className="text-center mb-4">
+        <h2 className="text-lg font-orbitron font-bold mb-1">How It Works</h2>
+        <p className="text-gray-500 text-xs">4 simple steps to start earning</p>
       </div>
 
-      <div className="space-y-6">
+      <div className="space-y-3">
         {steps.map((step, index) => (
           <div key={step.number} className="relative">
-            <div className="flex items-start space-x-4">
-              <div className={`w-12 h-12 rounded-full bg-gradient-to-r ${step.color} flex items-center justify-center font-orbitron font-bold text-dark-primary`}>
+            <div className="flex items-start gap-3">
+              <div className={`w-8 h-8 rounded-full bg-gradient-to-r ${step.color} flex items-center justify-center font-orbitron font-bold text-dark-primary text-xs shrink-0`}>
                 {step.number}
               </div>
               <div className="flex-1">
-                <div className="bg-gradient-to-r from-gray-900 to-gray-800 rounded-xl p-4 border border-gray-700">
-                  <h3 className={`font-semibold text-sm mb-2 ${step.titleColor}`}>
+                <div className="bg-gray-900/50 rounded-lg p-3 border border-gray-800/50">
+                  <h3 className={`font-medium text-xs mb-1 ${step.titleColor}`}>
                     {step.title}
                   </h3>
-                  <p className="text-xs text-gray-400 leading-relaxed">
+                  <p className="text-[10px] text-gray-500 leading-relaxed">
                     {step.description}
                   </p>
                   
                   {step.icon && step.badge && (
-                    <div className="mt-3 flex items-center space-x-2">
-                      <i className={`fas ${step.icon} ${step.titleColor} text-xs`}></i>
-                      <span className="text-xs text-gray-300">{step.badge}</span>
+                    <div className="mt-2 flex items-center gap-1.5">
+                      <i className={`fas ${step.icon} ${step.titleColor} text-[10px]`}></i>
+                      <span className="text-[10px] text-gray-400">{step.badge}</span>
                     </div>
                   )}
                   
                   {step.amounts && (
-                    <div className="mt-3 flex items-center space-x-4">
+                    <div className="mt-2 flex items-center gap-2">
                       {step.amounts.map((amount) => (
-                        <div key={amount} className="px-2 py-1 bg-electric-purple/20 text-electric-purple rounded text-xs">
+                        <div key={amount} className="px-1.5 py-0.5 bg-electric-purple/20 text-electric-purple rounded text-[10px]">
                           {amount}
                         </div>
                       ))}
@@ -80,7 +80,7 @@ export default function HowItWorks() {
                   )}
                   
                   {step.showProgress && (
-                    <div className="mt-3 h-2 bg-gray-800 rounded-full overflow-hidden">
+                    <div className="mt-2 h-1 bg-gray-800 rounded-full overflow-hidden">
                       <div className="h-full w-3/4 racing-track"></div>
                     </div>
                   )}
@@ -89,7 +89,7 @@ export default function HowItWorks() {
             </div>
             
             {index < steps.length - 1 && (
-              <div className={`absolute left-6 top-12 w-0.5 h-8 bg-gradient-to-b ${step.connector}`}></div>
+              <div className={`absolute left-4 top-8 w-0.5 h-4 bg-gradient-to-b ${step.connector}`}></div>
             )}
           </div>
         ))}

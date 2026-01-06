@@ -8,10 +8,10 @@ export default function Stats() {
 
   if (isLoading && !stats) {
     return (
-      <section className="px-4 mb-8">
-        <div className="bg-gradient-to-r from-gray-900/80 to-gray-800/80 rounded-3xl p-6 border border-gray-700 backdrop-blur-sm">
-          <div className="flex items-center justify-center py-8">
-            <i className="fas fa-spinner fa-spin text-2xl text-neon-blue"></i>
+      <section className="px-4 mb-6">
+        <div className="bg-gray-900/60 rounded-2xl p-4 border border-gray-800">
+          <div className="flex items-center justify-center py-4">
+            <i className="fas fa-spinner fa-spin text-xl text-neon-blue"></i>
           </div>
         </div>
       </section>
@@ -23,13 +23,13 @@ export default function Stats() {
     : 0;
 
   return (
-    <section className="px-4 mb-8">
-      <div className="bg-gradient-to-r from-gray-900/80 to-gray-800/80 rounded-3xl p-6 border border-gray-700 backdrop-blur-sm">
-        <h3 className="text-center text-lg font-orbitron font-bold mb-6 text-neon-blue">
+    <section className="px-4 mb-6">
+      <div className="bg-gray-900/60 rounded-2xl p-4 border border-gray-800/80">
+        <h3 className="text-center text-sm font-orbitron font-semibold mb-4 text-neon-blue/90">
           Live Platform Stats
         </h3>
 
-        <div className="grid grid-cols-2 gap-4 mb-6">
+        <div className="grid grid-cols-2 gap-3">
           <StatCard 
             value={stats?.totalUsers.toLocaleString() || "0"}
             label="Total Users" 
@@ -56,14 +56,14 @@ export default function Stats() {
           />
         </div>
 
-        <div className="flex items-center justify-center space-x-4 text-xs">
-          <div className="flex items-center space-x-2">
-            <div className="w-2 h-2 rounded-full bg-neon-blue animate-pulse-custom"></div>
-            <span className="text-gray-400">Live Updates</span>
+        <div className="flex items-center justify-center gap-4 text-[10px] mt-3 pt-3 border-t border-gray-800/50">
+          <div className="flex items-center gap-1.5">
+            <div className="w-1.5 h-1.5 rounded-full bg-neon-blue"></div>
+            <span className="text-gray-500">Live</span>
           </div>
-          <div className="flex items-center space-x-2">
-            <div className="w-2 h-2 rounded-full bg-green-400 animate-pulse-custom"></div>
-            <span className="text-gray-400">Real-time Data</span>
+          <div className="flex items-center gap-1.5">
+            <div className="w-1.5 h-1.5 rounded-full bg-green-400"></div>
+            <span className="text-gray-500">Real-time</span>
           </div>
         </div>
       </div>

@@ -11,39 +11,36 @@ export default function Header() {
 
   return (
     <>
-      <header className="relative z-50 px-4 md:px-6 lg:px-8 py-4 md:py-6">
-        <div className="flex items-center justify-between">
-          <Link href="/" className="flex items-center space-x-2 md:space-x-3">
-            <div className="w-8 h-8 md:w-10 md:h-10 rounded-full bg-gradient-to-r from-neon-blue to-electric-purple flex items-center justify-center animate-rotate-glow">
-              <i className="fas fa-rocket text-dark-primary text-base md:text-lg"></i>
+      <header className="sticky top-0 z-50 px-4 md:px-6 py-3 bg-dark-primary/95 backdrop-blur-md border-b border-gray-800/50">
+        <div className="flex items-center justify-between max-w-6xl mx-auto">
+          <Link href="/" className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-neon-blue to-electric-purple flex items-center justify-center shadow-md shadow-neon-blue/20">
+              <i className="fas fa-rocket text-dark-primary text-sm"></i>
             </div>
             <div>
-              <h1 className="text-base md:text-xl font-orbitron font-bold text-neon-blue">Speed Track</h1>
-              <p className="text-[10px] md:text-xs text-gray-400 hidden sm:block">Web3 Racing Finance</p>
+              <h1 className="text-sm md:text-base font-orbitron font-bold text-neon-blue leading-tight">SpeedTrack</h1>
+              <p className="text-[9px] text-gray-500 hidden sm:block">Web3 Racing Finance</p>
             </div>
           </Link>
           
-          {/* Desktop: Show balances and wallet button */}
-          <div className="hidden md:flex items-center space-x-3">
+          <div className="hidden md:flex items-center gap-2">
             <BalanceDisplay />
             <WalletButton />
           </div>
 
-          {/* Mobile: Show only wallet button and menu */}
-          <div className="flex md:hidden items-center space-x-2">
+          <div className="flex md:hidden items-center gap-2">
             <WalletButton />
             <button
               onClick={() => setIsMobileMenuOpen(true)}
-              className="min-w-[44px] min-h-[44px] rounded-lg bg-gray-800 hover:bg-gray-700 flex items-center justify-center transition-colors active:scale-95"
+              className="w-9 h-9 rounded-lg bg-gray-800/80 flex items-center justify-center transition-colors"
               aria-label="Open menu"
             >
-              <i className="fas fa-bars text-neon-blue text-lg"></i>
+              <i className="fas fa-bars text-neon-blue text-sm"></i>
             </button>
           </div>
         </div>
       </header>
 
-      {/* Mobile Navigation Drawer */}
       <MobileNav isOpen={isMobileMenuOpen} onClose={() => setIsMobileMenuOpen(false)} />
     </>
   );

@@ -54,34 +54,33 @@ export default function Hero() {
   };
 
   return (
-    <section className="px-4 py-8 h-[600px] flex flex-col justify-center">
-      <div className="text-center">
-        <div className="relative mx-auto w-32 h-32 mb-8">
-          <div className="absolute inset-0 rounded-full bg-gradient-to-r from-neon-blue to-electric-purple p-1 animate-pulse-custom">
+    <section className="px-4 py-6 min-h-[420px] flex flex-col justify-center bg-gradient-to-b from-dark-primary via-dark-primary to-gray-900/50">
+      <div className="text-center max-w-lg mx-auto">
+        <div className="relative mx-auto w-20 h-20 mb-5">
+          <div className="absolute inset-0 rounded-full bg-gradient-to-r from-neon-blue to-electric-purple p-[2px] shadow-lg shadow-neon-blue/30">
             <div className="w-full h-full rounded-full bg-dark-primary flex items-center justify-center">
-              <i className="fas fa-tachometer-alt text-4xl text-neon-blue animate-floating"></i>
+              <i className="fas fa-tachometer-alt text-2xl text-neon-blue"></i>
             </div>
           </div>
-          <div className="absolute -top-3 -right-3 w-8 h-8 rounded-full bg-electric-purple flex items-center justify-center animate-pulse-custom">
-            <span className="text-white text-xs font-bold">2X</span>
+          <div className="absolute -top-1 -right-1 w-6 h-6 rounded-full bg-electric-purple flex items-center justify-center shadow-lg shadow-electric-purple/50">
+            <span className="text-white text-[10px] font-bold">2X</span>
           </div>
         </div>
 
-        <h1 className="text-3xl font-orbitron font-bold mb-4 leading-tight">
+        <h1 className="text-2xl md:text-3xl font-orbitron font-bold mb-3 leading-tight">
           <span className="text-neon-blue">Double Your Speed,</span>
           <br />
           <span className="text-electric-purple">Double Your Earnings</span>
         </h1>
 
-        <p className="text-gray-300 text-base mb-8 leading-relaxed px-4">
-          Join the revolutionary 2X Pool system where your investments race through automated cycles, 
-          multiplying your returns with blockchain transparency and lightning speed.
+        <p className="text-gray-400 text-sm mb-5 leading-relaxed max-w-sm mx-auto">
+          Revolutionary 2X Pool system with automated cycles, blockchain transparency, and lightning speed returns.
         </p>
 
-        <div className="w-full max-w-xs mx-auto mb-6">
+        <div className="w-full max-w-[280px] mx-auto mb-4">
           <Button 
             onClick={handleAction}
-            className="w-full py-4 rounded-2xl text-lg"
+            className="w-full py-3 rounded-xl text-sm font-semibold shadow-lg shadow-neon-blue/20"
             data-testid="button-hero-action"
           >
             <i className={`fas ${isConnected ? (isActivated ? 'fa-tachometer-alt' : 'fa-user-check') : 'fa-wallet'} mr-2`}></i>
@@ -89,9 +88,9 @@ export default function Hero() {
           </Button>
         </div>
 
-        <div className="flex items-center justify-center space-x-2 text-sm">
-          <div className={`w-2 h-2 rounded-full ${isConnected ? 'bg-green-400' : 'bg-yellow-400'} animate-pulse-custom`}></div>
-          <span className={isConnected ? 'text-green-400' : 'text-gray-400'} data-testid="text-connection-status">
+        <div className="flex items-center justify-center gap-2 text-xs">
+          <div className={`w-1.5 h-1.5 rounded-full ${isConnected ? 'bg-green-400' : 'bg-yellow-400'}`}></div>
+          <span className={isConnected ? 'text-green-400' : 'text-gray-500'} data-testid="text-connection-status">
             {getStatusText()}
           </span>
         </div>

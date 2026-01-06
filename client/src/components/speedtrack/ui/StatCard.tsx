@@ -49,12 +49,12 @@ export default function StatCard({
   }
 
   return (
-    <div className="text-center">
-      <div className={`text-2xl font-orbitron font-bold ${color}`} id={id}>
+    <div className="text-center p-3 bg-gray-800/40 rounded-xl">
+      <div className={`text-xl font-orbitron font-bold ${color}`} id={id}>
         {value}
       </div>
-      <p className="text-xs text-gray-400 mt-1">{label}</p>
-      <div className="mt-2 h-1 bg-gray-800 rounded-full overflow-hidden">
+      <p className="text-[10px] text-gray-500 mt-0.5">{label}</p>
+      <div className="mt-1.5 h-0.5 bg-gray-700 rounded-full overflow-hidden">
         <div 
           className={`h-full ${progress === 100 ? 'bg-green-400' : 'racing-track'}`}
           style={{ width: `${progress}%` }}

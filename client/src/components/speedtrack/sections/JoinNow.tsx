@@ -83,48 +83,38 @@ export default function JoinNow() {
   };
 
   return (
-    <section className="px-4 mb-8">
-      <div className="bg-gradient-to-br from-neon-blue/20 via-electric-purple/20 to-green-400/20 rounded-3xl p-6 border border-neon-blue/30">
+    <section className="px-4 mb-6 pb-4">
+      <div className="bg-gradient-to-br from-neon-blue/10 via-electric-purple/10 to-green-400/10 rounded-2xl p-4 border border-neon-blue/20">
         <div className="text-center">
-          <IconCircle size="xl" className="mx-auto mb-6">
-            <i className="fas fa-rocket text-3xl text-neon-blue animate-pulse-custom"></i>
+          <IconCircle size="lg" className="mx-auto mb-3">
+            <i className="fas fa-rocket text-xl text-neon-blue"></i>
           </IconCircle>
 
-          <h2 className="text-2xl font-orbitron font-bold mb-4">Ready to Start Racing?</h2>
-          <p className="text-gray-300 text-sm mb-6 leading-relaxed">
-            Join thousands of racers already earning 2X returns through our transparent blockchain system.
+          <h2 className="text-lg font-orbitron font-bold mb-2">Ready to Start?</h2>
+          <p className="text-gray-400 text-xs mb-4 max-w-xs mx-auto">
+            Join thousands earning 2X returns through transparent blockchain.
           </p>
 
-          <div className="space-y-4 mb-6">
-            <div className="flex items-center justify-center space-x-4 text-sm flex-wrap gap-2">
-              {features.slice(0, 2).map((feature) => (
-                <div key={feature.text} className="flex items-center space-x-2">
-                  <i className={`fas ${feature.icon} text-green-400`}></i>
-                  <span>{feature.text}</span>
-                </div>
-              ))}
-            </div>
-            <div className="flex items-center justify-center space-x-4 text-sm flex-wrap gap-2">
-              {features.slice(2).map((feature) => (
-                <div key={feature.text} className="flex items-center space-x-2">
-                  <i className={`fas ${feature.icon} text-green-400`}></i>
-                  <span>{feature.text}</span>
-                </div>
-              ))}
-            </div>
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 mb-4">
+            {features.map((feature) => (
+              <div key={feature.text} className="flex items-center gap-1">
+                <i className={`fas ${feature.icon} text-green-400 text-[10px]`}></i>
+                <span className="text-[10px] text-gray-400">{feature.text}</span>
+              </div>
+            ))}
           </div>
 
           <Button 
             onClick={handleJoin}
-            className="w-full max-w-xs py-4 rounded-2xl text-lg"
+            className="w-full max-w-[240px] py-3 rounded-xl text-sm font-semibold shadow-lg shadow-neon-blue/20"
             data-testid="button-join-now"
           >
             <i className={`fas ${getButtonIcon()} mr-2`}></i>
             {getButtonText()}
           </Button>
 
-          <p className="text-gray-500 text-xs mt-4">
-            Secured by BSC Testnet blockchain technology
+          <p className="text-gray-600 text-[10px] mt-3">
+            Secured by BSC Testnet blockchain
           </p>
         </div>
       </div>
