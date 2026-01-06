@@ -52,7 +52,7 @@ function DashboardContent() {
           checkAccountActivation(account),
           getUserDetails(account).catch(() => null),
           getRewardSummary(account).catch(() => null),
-          getRecentActions(account).catch(() => []),
+          getRecentActions(account, 5).catch(() => []),
           getUserInvestmentInfo(account).catch(() => null),
           getUserCurrentPoolInfo(account).catch(() => null)
         ]);
@@ -60,7 +60,7 @@ function DashboardContent() {
         setIsActivated(activated);
         setUserData(userDetails);
         setRewardData(rewards);
-        setRecentActions(actions.slice(0, 5));
+        setRecentActions(actions);
         setInvestmentInfo(investment);
         setPoolInfo(pool);
         

@@ -20,19 +20,19 @@ const TX_TYPE_MAP: Record<number, string> = {
   5: 'ST_REWARD'
 };
 
-export async function getRecentActions(userAddress: string): Promise<RecentAction[]> {
+export async function getRecentActions(userAddress: string, limit?: number): Promise<RecentAction[]> {
   try {
     const speedTrack = await getSpeedTrackReadOnly();
     
-    // Use getUserTxRecords which returns all transaction records
+    // Use getUserTxRecords which returns all transaction records from blockchain
     const txRecords = await speedTrack.getUserTxRecords(userAddress).catch(() => []);
     
     if (!txRecords || txRecords.length === 0) return [];
     
-    // Get last 10 records
-    const recentTxs = txRecords.slice(-10);
+    // Get records (limit if specified, otherwise all)
+    const recordsToProcess = limit ? txRecords.slice(-limit) : txRecords;
     
-    return recentTxs.map((tx: any) => ({
+    return recordsToProcess.map((tx: any) => ({
       action: TX_TYPE_MAP[Number(tx.txType)] || 'UNKNOWN',
       amount: tx.amount ? ethers.formatUnits(tx.amount, USDT_DECIMALS) : '0',
       poolIndex: Number(tx.poolIndex || 0),

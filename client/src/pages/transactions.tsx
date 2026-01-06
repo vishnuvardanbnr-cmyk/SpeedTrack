@@ -11,10 +11,6 @@ export default function TransactionsPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [filters, setFilters] = useState({
     type: "all",
-    status: "all",
-    startDate: "",
-    endDate: "",
-    period: "all",
   });
 
   useEffect(() => {
@@ -23,6 +19,7 @@ export default function TransactionsPage() {
       
       try {
         setIsLoading(true);
+        // Fetch all transactions from blockchain (no limit)
         const actions = await getRecentActions(account);
         setRecentActions(actions);
       } catch (error) {
@@ -37,21 +34,26 @@ export default function TransactionsPage() {
     return () => clearInterval(interval);
   }, [account, isConnected, isCorrectChain]);
 
-  // Filter transactions based on selected filters
+  // Filter transactions based on selected type
   const filteredTransactions = useMemo(() => {
+    if (filters.type === "all") return recentActions;
+    
+    const typeMap: Record<string, string[]> = {
+      'investment': ['INVEST', 'Investment'],
+      'capital_return': ['CAPITAL_RETURN', 'Refund'],
+      'level_income': ['LEVEL_INCOME', 'LevelIncome'],
+      'roi_claim': ['ROI_CLAIM', 'ROIClaim'],
+      'activation': ['ACTIVATION', 'Activation'],
+    };
+    
     return recentActions.filter(action => {
-      if (filters.type !== "all") {
-        const typeMap: Record<string, string[]> = {
-          'deposit': ['INVEST'],
-          'withdrawal': ['ROI_CLAIM', 'CAPITAL_RETURN'],
-          'reward': ['LEVEL_INCOME', 'ST_REWARD'],
-          'activation': ['ACTIVATION', 'PROFILE_COMPLETE'],
-        };
-        if (!typeMap[filters.type]?.includes(action.action)) return false;
-      }
-      return true;
+      const matchTypes = typeMap[filters.type] || [];
+      return matchTypes.some(t => 
+        action.action?.toUpperCase().includes(t.toUpperCase()) ||
+        action.txType?.toString() === t
+      );
     });
-  }, [recentActions, filters]);
+  }, [recentActions, filters.type]);
 
   return (
     <main className="min-h-screen pb-20">
