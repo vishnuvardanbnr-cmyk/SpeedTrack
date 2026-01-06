@@ -1,5 +1,3 @@
-
-
 import { useState, useEffect } from "react";
 import { useWeb3 } from "@/lib/web3/Web3Context";
 import { checkAccountActivation, getUserDetails } from "@/lib/web3/activation";
@@ -66,37 +64,26 @@ function DashboardContent() {
         setInvestmentInfo(investment);
         setPoolInfo(pool);
         
-        // Fetch max investment based on user's activation level
         if (userDetails?.activationLevel) {
           const levelIndex = parseInt(userDetails.activationLevel);
           const maxInv = await getMaxInvestment(levelIndex);
           setMaxInvestAmount(parseFloat(maxInv) || 500);
         }
         
-        // Determine current pool display number
-        // For global pools, use the user-facing globalPoolNumber (1, 2, 3...)
-        // For personal/assigned pools, use the pool index
         let poolDisplayNumber = 1;
-        
-        // Check if user is eligible for global from userDetails (more reliable)
         const isEligibleFromDetails = userDetails?.eligibleForGlobal === true;
         const isRootLeaderFromDetails = userDetails?.isRootLeader === true;
         
-        // If pool info is available, use globalPoolNumber for global pools
         if (pool) {
-          // For root leaders eligible for global, show global pool number
           if ((pool.isRootLeader || isRootLeaderFromDetails) && (pool.eligibleForGlobal || isEligibleFromDetails)) {
-            poolDisplayNumber = Math.floor(Number(pool.globalPoolNumber) || 1); // Use user-facing number
+            poolDisplayNumber = Math.floor(Number(pool.globalPoolNumber) || 1);
           } 
-          // For root leaders with personal pool not complete - show as "Personal Pool"
           else if ((pool.isRootLeader || isRootLeaderFromDetails) && pool.hasPersonalPool && pool.personalPoolIndex > 0) {
             poolDisplayNumber = Math.floor(Number(pool.personalPoolIndex) || 1);
           }
-          // For regular users with global pool access - show global pool number
           else if (pool.eligibleForGlobal || pool.showGlobalPool || isEligibleFromDetails) {
-            poolDisplayNumber = Math.floor(Number(pool.globalPoolNumber) || 1); // Use user-facing number
+            poolDisplayNumber = Math.floor(Number(pool.globalPoolNumber) || 1);
           }
-          // For regular users with assigned pool
           else if (pool.assignedPoolIndex > 0) {
             poolDisplayNumber = Math.floor(Number(pool.assignedPoolIndex) || 1);
           }
@@ -104,7 +91,6 @@ function DashboardContent() {
         
         setCurrentPool(poolDisplayNumber);
 
-        // CRITICAL: Force activation modal for non-activated users
         if (!activated) {
           setShowActivationModal(true);
         }
@@ -125,34 +111,16 @@ function DashboardContent() {
     setShowActivationModal(false);
   };
 
-  // Determine pool eligibility and button text
   const getPoolStatus = () => {
     if (!poolInfo) return { canInvest: false, poolType: 'none', poolIndex: -1, globalPoolNumber: 1, buttonText: 'Loading...', poolCapacity: 0, poolFilled: 0 };
     
-    // Debug log pool info
-    console.log('Pool Info from contract:', {
-      isRootLeader: poolInfo.isRootLeader,
-      hasPersonalPool: poolInfo.hasPersonalPool,
-      personalPoolIndex: poolInfo.personalPoolIndex,
-      personalPoolSize: poolInfo.personalPoolSize,
-      eligibleForGlobal: poolInfo.eligibleForGlobal,
-      showGlobalPool: poolInfo.showGlobalPool,
-      globalPoolIndex: poolInfo.globalPoolIndex,
-      assignedPoolIndex: poolInfo.assignedPoolIndex,
-      assignedRootLeader: poolInfo.assignedRootLeader
-    });
-    
-    // Root leader logic
     if (poolInfo.isRootLeader) {
-      // Check if personal pool exists and is valid (pool size > 0)
       const hasValidPersonalPool = poolInfo.hasPersonalPool && parseFloat(poolInfo.personalPoolSize) > 0;
       
       if (hasValidPersonalPool) {
         const personalProgress = (parseFloat(poolInfo.personalPoolFilled) / parseFloat(poolInfo.personalPoolSize)) * 100;
         
-        // Personal pool not complete - invest in personal pool
         if (personalProgress < 100) {
-          console.log('Root leader investing in personal pool:', poolInfo.personalPoolIndex);
           return { 
             canInvest: true, 
             poolType: 'personal', 
@@ -164,7 +132,6 @@ function DashboardContent() {
           };
         }
         
-        // Personal pool complete, eligible for global
         if (poolInfo.showGlobalPool && poolInfo.eligibleForGlobal) {
           return { 
             canInvest: true, 
@@ -178,8 +145,6 @@ function DashboardContent() {
         }
       }
     } else {
-      // Regular user - check if they have an assigned pool or can access global
-      // Pool index 0 is valid! Check if assignedPoolSize > 0 to determine if pool exists
       if (poolInfo.showGlobalPool) {
         return { 
           canInvest: true, 
@@ -192,7 +157,6 @@ function DashboardContent() {
         };
       }
       
-      // Check assigned pool - pool index 0 IS valid, check by pool size instead
       const hasAssignedPool = parseFloat(poolInfo.assignedPoolSize) > 0 || poolInfo.assignedPoolIndex >= 0;
       if (hasAssignedPool && poolInfo.assignedRootLeader !== '0x0000000000000000000000000000000000000000') {
         return { 
@@ -207,17 +171,14 @@ function DashboardContent() {
       }
     }
     
-    // Debug: log why no pool is available
-    console.log('No pool available for investment. poolInfo:', poolInfo);
     return { canInvest: false, poolType: 'none', poolIndex: -1, globalPoolNumber: 1, buttonText: 'No Pool Available', poolCapacity: 0, poolFilled: 0 };
   };
 
   const poolStatus = getPoolStatus();
 
-  // Block dashboard content for non-activated users
   if (isConnected && isCorrectChain && !isActivated) {
     return (
-      <main className="min-h-screen pb-20">
+      <main className="min-h-screen pb-20 bg-gradient-to-b from-[#06080f] via-[#0a0e1a] to-dark-primary">
         <DashboardHeader />
 
         <section className="px-4 py-12">
@@ -247,84 +208,115 @@ function DashboardContent() {
   }
 
   return (
-    <main className="min-h-screen pb-20">
+    <main className="min-h-screen pb-20 relative overflow-hidden">
+      {/* Deep gradient background */}
+      <div className="fixed inset-0 bg-gradient-to-b from-[#06080f] via-[#0a0e1a] to-dark-primary -z-10"></div>
+      
+      {/* Subtle grid pattern */}
+      <div className="fixed inset-0 opacity-10 -z-10">
+        <div className="absolute inset-0" style={{
+          backgroundImage: `linear-gradient(rgba(0, 212, 255, 0.03) 1px, transparent 1px),
+                           linear-gradient(90deg, rgba(0, 212, 255, 0.03) 1px, transparent 1px)`,
+          backgroundSize: '60px 60px'
+        }}></div>
+      </div>
+      
+      {/* Ambient glow orbs */}
+      <div className="fixed top-20 right-0 w-[400px] h-[400px] bg-neon-blue/5 rounded-full blur-[120px] pointer-events-none -z-10"></div>
+      <div className="fixed bottom-40 left-0 w-[300px] h-[300px] bg-electric-purple/5 rounded-full blur-[100px] pointer-events-none -z-10"></div>
+      
       <DashboardHeader />
 
       <WalletStatus />
 
       <PoolProgress />
 
+      {/* Stats Section */}
       <section className="px-4 mb-8">
-        <h3 className="text-lg font-orbitron font-bold mb-4">Key Statistics</h3>
-
-        <div className="grid grid-cols-2 gap-4 mb-4">
-          <StatCard
-            layout="box"
-            icon="fa-swimming-pool"
-            color="text-neon-blue"
-            value={`Pool #${currentPool}`}
-            label="Current Pool"
-            badge="Active"
-            badgeColor="bg-green-500/20 text-green-400"
-            gradient="from-neon-blue/10"
-            border="border-neon-blue/20"
-            progress={75}
-          />
-
-          <StatCard
-            layout="box"
-            icon="fa-coins"
-            color="text-electric-purple"
-            value={`${parseFloat(userData?.investedAmount || '0').toFixed(2)} USDT`}
-            label="Total Investment"
-            badge="Invested"
-            badgeColor="bg-electric-purple/20 text-electric-purple"
-            gradient="from-electric-purple/10"
-            border="border-electric-purple/20"
-          />
+        <div className="flex items-center gap-2 mb-4">
+          <div className="w-1 h-5 bg-gradient-to-b from-neon-blue to-electric-purple rounded-full"></div>
+          <h3 className="text-lg font-orbitron font-bold text-white">Key Statistics</h3>
         </div>
 
-        <div className="grid grid-cols-2 gap-4 mb-4">
-          <div className="bg-gradient-to-br from-green-500/10 to-transparent rounded-2xl p-4 border border-green-500/20 animate-[rewardGlow_3s_ease-in-out_infinite_alternate]">
-            <div className="flex items-center justify-between mb-3">
-              <div className="w-10 h-10 rounded-full bg-green-500/20 flex items-center justify-center">
-                <i className="fas fa-trophy text-green-400"></i>
+        <div className="grid grid-cols-2 gap-3 mb-3">
+          {/* Current Pool Card */}
+          <div className="relative p-4 rounded-2xl border border-neon-blue/20 bg-gradient-to-br from-neon-blue/10 via-transparent to-transparent overflow-hidden group">
+            <div className="absolute top-0 right-0 w-20 h-20 bg-neon-blue/10 rounded-full blur-2xl group-hover:bg-neon-blue/20 transition-all"></div>
+            <div className="relative z-10">
+              <div className="flex items-center justify-between mb-3">
+                <div className="w-10 h-10 rounded-xl bg-neon-blue/20 flex items-center justify-center">
+                  <i className="fas fa-swimming-pool text-neon-blue"></i>
+                </div>
+                <div className="text-[10px] bg-green-500/20 text-green-400 px-2 py-1 rounded-full border border-green-500/30">
+                  Active
+                </div>
               </div>
-              <div className="text-xs bg-green-500/20 text-green-400 px-2 py-1 rounded-full">
-                Earned
-              </div>
-            </div>
-            <div className="text-2xl font-bold text-green-400 mb-1">
-              {parseFloat(rewardData?.totalEarned || '0').toFixed(4)} STT
-            </div>
-            <div className="text-xs text-gray-400">Total Rewards</div>
-            <div className="mt-3 flex items-center space-x-2">
-              <div className="text-xs text-green-400">
-                Today: +{parseFloat(rewardData?.dailyReward || '0').toFixed(4)}
-              </div>
-              <i className="fas fa-chart-line text-green-400 text-xs"></i>
+              <div className="text-2xl font-bold text-neon-blue mb-1">Pool #{currentPool}</div>
+              <div className="text-xs text-gray-400">Current Pool</div>
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-cyan-500/10 to-transparent rounded-2xl p-4 border border-cyan-500/20">
-            <div className="flex items-center justify-between mb-3">
-              <div className="w-10 h-10 rounded-full bg-cyan-500/20 flex items-center justify-center">
-                <i className="fas fa-chart-bar text-cyan-400"></i>
+          {/* Total Investment Card */}
+          <div className="relative p-4 rounded-2xl border border-electric-purple/20 bg-gradient-to-br from-electric-purple/10 via-transparent to-transparent overflow-hidden group">
+            <div className="absolute top-0 right-0 w-20 h-20 bg-electric-purple/10 rounded-full blur-2xl group-hover:bg-electric-purple/20 transition-all"></div>
+            <div className="relative z-10">
+              <div className="flex items-center justify-between mb-3">
+                <div className="w-10 h-10 rounded-xl bg-electric-purple/20 flex items-center justify-center">
+                  <i className="fas fa-coins text-electric-purple"></i>
+                </div>
+                <div className="text-[10px] bg-electric-purple/20 text-electric-purple px-2 py-1 rounded-full border border-electric-purple/30">
+                  Invested
+                </div>
               </div>
-              <div className="text-xs bg-cyan-500/20 text-cyan-400 px-2 py-1 rounded-full" data-testid="badge-pool-active">
-                Active
+              <div className="text-2xl font-bold text-electric-purple mb-1">
+                {parseFloat(userData?.investedAmount || '0').toFixed(2)}
+              </div>
+              <div className="text-xs text-gray-400">Total USDT</div>
+            </div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3 mb-3">
+          {/* Total Rewards Card */}
+          <div className="relative p-4 rounded-2xl border border-green-500/20 bg-gradient-to-br from-green-500/10 via-transparent to-transparent overflow-hidden group animate-[rewardGlow_3s_ease-in-out_infinite_alternate]">
+            <div className="absolute top-0 right-0 w-20 h-20 bg-green-500/10 rounded-full blur-2xl group-hover:bg-green-500/20 transition-all"></div>
+            <div className="relative z-10">
+              <div className="flex items-center justify-between mb-3">
+                <div className="w-10 h-10 rounded-xl bg-green-500/20 flex items-center justify-center">
+                  <i className="fas fa-trophy text-green-400"></i>
+                </div>
+                <div className="text-[10px] bg-green-500/20 text-green-400 px-2 py-1 rounded-full border border-green-500/30">
+                  Earned
+                </div>
+              </div>
+              <div className="text-2xl font-bold text-green-400 mb-1">
+                {parseFloat(rewardData?.totalEarned || '0').toFixed(4)}
+              </div>
+              <div className="text-xs text-gray-400">Total STT Rewards</div>
+              <div className="mt-2 flex items-center gap-1">
+                <i className="fas fa-chart-line text-green-400 text-[10px]"></i>
+                <span className="text-[10px] text-green-400">Today: +{parseFloat(rewardData?.dailyReward || '0').toFixed(4)}</span>
               </div>
             </div>
-            <div className="text-2xl font-bold text-cyan-400 mb-1" data-testid="text-active-investment">
-              {parseFloat(investmentInfo?.activeInvestment || '0').toFixed(2)} USDT
-            </div>
-            <div className="text-xs text-gray-400">Active in Pool</div>
-            <div className="mt-3">
-              <div className="flex justify-between text-xs text-gray-400 mb-1">
-                <span>Pool #{Math.floor(Number(investmentInfo?.currentPoolIndex) || 0)}</span>
-                <span>{parseFloat(investmentInfo?.currentPoolInvestment || '0').toFixed(2)} USDT</span>
+          </div>
+
+          {/* Active in Pool Card */}
+          <div className="relative p-4 rounded-2xl border border-cyan-500/20 bg-gradient-to-br from-cyan-500/10 via-transparent to-transparent overflow-hidden group">
+            <div className="absolute top-0 right-0 w-20 h-20 bg-cyan-500/10 rounded-full blur-2xl group-hover:bg-cyan-500/20 transition-all"></div>
+            <div className="relative z-10">
+              <div className="flex items-center justify-between mb-3">
+                <div className="w-10 h-10 rounded-xl bg-cyan-500/20 flex items-center justify-center">
+                  <i className="fas fa-chart-bar text-cyan-400"></i>
+                </div>
+                <div className="text-[10px] bg-cyan-500/20 text-cyan-400 px-2 py-1 rounded-full border border-cyan-500/30" data-testid="badge-pool-active">
+                  Active
+                </div>
               </div>
-              <div className="w-full h-1.5 bg-gray-700 rounded-full overflow-hidden">
+              <div className="text-2xl font-bold text-cyan-400 mb-1" data-testid="text-active-investment">
+                {parseFloat(investmentInfo?.activeInvestment || '0').toFixed(2)}
+              </div>
+              <div className="text-xs text-gray-400">Active in Pool (USDT)</div>
+              <div className="mt-2 w-full h-1.5 bg-gray-800/80 rounded-full overflow-hidden">
                 <div 
                   className="h-full bg-gradient-to-r from-cyan-500 to-neon-blue rounded-full transition-all duration-500"
                   style={{ width: `${Math.min(100, parseFloat(investmentInfo?.activeInvestment || '0') > 0 ? 100 : 0)}%` }}
@@ -334,21 +326,27 @@ function DashboardContent() {
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-slate-800/80 to-slate-900/90 rounded-2xl p-4 border border-slate-600/30" data-testid="card-reward-points">
-          <div className="flex items-start gap-3 mb-4">
-            <div className="w-10 h-10 rounded-full bg-yellow-500/20 flex items-center justify-center flex-shrink-0">
-              <i className="fas fa-star text-yellow-400"></i>
+        {/* Reward Points Card - Full Width */}
+        <div className="relative p-5 rounded-2xl border border-yellow-500/20 bg-gradient-to-br from-yellow-500/5 via-transparent to-transparent overflow-hidden" data-testid="card-reward-points">
+          <div className="absolute top-0 right-0 w-32 h-32 bg-yellow-500/5 rounded-full blur-3xl pointer-events-none"></div>
+          <div className="relative z-10 flex items-center gap-4">
+            <div className="w-14 h-14 rounded-2xl bg-yellow-500/20 flex items-center justify-center border border-yellow-500/30">
+              <i className="fas fa-star text-yellow-400 text-xl"></i>
             </div>
-            <div>
-              <h4 className="text-cyan-400 font-semibold text-sm">Reward Points</h4>
-              <p className="text-gray-400 text-xs">5% of every investment</p>
+            <div className="flex-1">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h4 className="text-sm font-semibold text-white mb-0.5">Reward Points</h4>
+                  <p className="text-[10px] text-gray-500">5% of every investment</p>
+                </div>
+                <div className="text-right">
+                  <div className="text-2xl font-bold text-yellow-400" data-testid="text-reward-points">
+                    {parseFloat(rewardData?.rewardPoints || '0').toFixed(0)}
+                  </div>
+                  <div className="text-[10px] text-gray-500">pts</div>
+                </div>
+              </div>
             </div>
-          </div>
-          <div className="text-center py-3">
-            <div className="text-3xl font-bold text-cyan-400 mb-1" data-testid="text-reward-points">
-              {parseFloat(rewardData?.rewardPoints || '0').toFixed(0)} pts
-            </div>
-            <div className="text-xs text-gray-400">Accumulated from all investments</div>
           </div>
         </div>
       </section>
@@ -359,36 +357,49 @@ function DashboardContent() {
 
       <RootLeaderDashboard />
 
+      {/* Recent Activity Section */}
       {isConnected && isCorrectChain && (
         <section className="px-4 mb-8">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-orbitron font-bold">Recent Activity</h3>
+            <div className="flex items-center gap-2">
+              <div className="w-1 h-5 bg-gradient-to-b from-electric-purple to-neon-blue rounded-full"></div>
+              <h3 className="text-lg font-orbitron font-bold text-white">Recent Activity</h3>
+            </div>
             <Link href="/transactions">
-              <button className="text-electric-purple text-sm font-medium">View All</button>
+              <button className="text-electric-purple text-sm font-medium hover:text-neon-blue transition-colors">
+                View All <i className="fas fa-arrow-right ml-1 text-xs"></i>
+              </button>
             </Link>
           </div>
 
           <div className="space-y-3">
             {txLoading ? (
-              <div className="text-center text-gray-400 py-4">Loading activity...</div>
+              <div className="text-center py-8">
+                <div className="w-10 h-10 mx-auto mb-3 rounded-full border-2 border-neon-blue/30 border-t-neon-blue animate-spin"></div>
+                <p className="text-gray-400 text-sm">Loading activity...</p>
+              </div>
             ) : recentActions.length === 0 ? (
-              <div className="text-center text-gray-400 py-4">No activity yet</div>
+              <div className="text-center py-8 rounded-2xl border border-gray-800/50 bg-gray-900/30">
+                <i className="fas fa-history text-gray-600 text-3xl mb-3"></i>
+                <p className="text-gray-500 text-sm">No activity yet</p>
+              </div>
             ) : (
               recentActions.map((action, index) => {
                 const style = formatActionType(action.action);
                 return (
                   <div
                     key={index}
-                    className="bg-gradient-to-r from-gray-900 to-gray-800 rounded-2xl p-4 border border-gray-700"
+                    className="relative p-4 rounded-2xl border border-gray-800/50 bg-gradient-to-r from-gray-900/80 to-gray-800/50 backdrop-blur-sm overflow-hidden group hover:border-gray-700/50 transition-all"
                   >
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center space-x-3">
-                        <div className={`w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center`}>
-                          <i className={`fas ${style.icon} ${style.color}`}></i>
+                    <div className="absolute top-0 right-0 w-24 h-24 bg-gray-700/10 rounded-full blur-2xl opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                    <div className="relative z-10 flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className={`w-11 h-11 rounded-xl bg-gray-800/80 flex items-center justify-center border border-gray-700/50`}>
+                          <i className={`fas ${style.icon} ${style.color} text-lg`}></i>
                         </div>
                         <div>
-                          <p className="font-semibold text-sm">{style.title}</p>
-                          <p className="text-xs text-gray-400">{formatTimestamp(action.timestamp)}</p>
+                          <p className="font-semibold text-sm text-white">{style.title}</p>
+                          <p className="text-[10px] text-gray-500">{formatTimestamp(action.timestamp)}</p>
                         </div>
                       </div>
                       <div className="text-right">
@@ -396,7 +407,7 @@ function DashboardContent() {
                           {parseFloat(action.amount).toFixed(4)} USDT
                         </p>
                         {action.poolIndex > 0 && (
-                          <p className="text-xs text-gray-400">Pool #{Math.floor(Number(action.poolIndex) || 0)}</p>
+                          <p className="text-[10px] text-gray-500">Pool #{Math.floor(Number(action.poolIndex) || 0)}</p>
                         )}
                       </div>
                     </div>
@@ -408,11 +419,12 @@ function DashboardContent() {
         </section>
       )}
 
+      {/* Invest Button */}
       {isConnected && isCorrectChain && isActivated && poolStatus.canInvest && (
         <section className="px-4 mb-8">
           <Button
             onClick={() => setShowInvestModal(true)}
-            className="w-full py-4"
+            className="w-full py-4 text-base font-bold shadow-neon-strong"
             data-testid="button-invest-pool"
           >
             <i className="fas fa-plus-circle mr-2"></i>
@@ -423,7 +435,6 @@ function DashboardContent() {
 
       <BottomNav />
 
-      {/* Only show activation modal if not already shown in blocked state */}
       {isActivated && (
         <ActivationModal
           isOpen={showActivationModal}
@@ -438,7 +449,6 @@ function DashboardContent() {
         onClose={() => setShowInvestModal(false)}
         onSuccess={async () => {
           setShowInvestModal(false);
-          // Refresh pool and investment data after successful investment
           if (account) {
             try {
               const [investment, pool] = await Promise.all([
@@ -447,7 +457,6 @@ function DashboardContent() {
               ]);
               setInvestmentInfo(investment);
               setPoolInfo(pool);
-              console.log('Pool data refreshed after investment:', pool);
             } catch (error) {
               console.error('Failed to refresh data after investment:', error);
             }

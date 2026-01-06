@@ -6,15 +6,16 @@ export default function WalletStatus() {
   if (!isConnected || !isCorrectChain) {
     return (
       <section className="px-4 mb-6">
-        <div className="glass-card rounded-2xl p-4 border border-yellow-500/30 animate-slide-up">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-3">
-              <div className="w-12 h-12 rounded-full bg-yellow-500/20 flex items-center justify-center animate-pulse">
+        <div className="relative p-4 rounded-2xl border border-yellow-500/30 bg-gradient-to-r from-yellow-500/10 to-transparent overflow-hidden animate-slide-up">
+          <div className="absolute top-0 right-0 w-24 h-24 bg-yellow-500/10 rounded-full blur-2xl"></div>
+          <div className="relative z-10 flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 rounded-xl bg-yellow-500/20 flex items-center justify-center animate-pulse border border-yellow-500/30">
                 <i className="fas fa-exclamation-triangle text-yellow-400 text-xl"></i>
               </div>
               <div>
                 <p className="font-semibold text-yellow-400">Wallet Not Connected</p>
-                <p className="text-xs text-gray-400">Please connect your wallet to continue</p>
+                <p className="text-xs text-gray-500">Please connect your wallet to continue</p>
               </div>
             </div>
           </div>
@@ -25,37 +26,51 @@ export default function WalletStatus() {
 
   return (
     <section className="px-4 mb-6">
-      <div className="glass-card neon-border rounded-2xl p-4 animate-slide-up">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-3">
-            <div className="relative w-12 h-12 rounded-full bg-gradient-to-r from-green-500 to-emerald-400 p-[2px] shadow-lg shadow-green-500/30">
-              <div className="w-full h-full rounded-full bg-dark-primary flex items-center justify-center">
+      <div className="relative p-4 rounded-2xl border border-green-500/20 bg-gradient-to-r from-green-500/10 via-transparent to-transparent overflow-hidden animate-slide-up">
+        {/* Glow effect */}
+        <div className="absolute top-0 right-0 w-32 h-32 bg-green-500/10 rounded-full blur-3xl"></div>
+        <div className="absolute bottom-0 left-0 w-24 h-24 bg-neon-blue/5 rounded-full blur-2xl"></div>
+        
+        <div className="relative z-10 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            {/* Wallet icon with status ring */}
+            <div className="relative">
+              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-green-500/20 to-emerald-600/20 flex items-center justify-center border border-green-500/30">
                 <i className="fas fa-wallet text-green-400 text-xl"></i>
               </div>
-              <div className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-green-500 flex items-center justify-center">
-                <i className="fas fa-check text-dark-primary text-[8px]"></i>
+              <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-green-500 flex items-center justify-center border-2 border-[#0a0e1a]">
+                <i className="fas fa-check text-[#0a0e1a] text-[8px]"></i>
               </div>
             </div>
+            
             <div>
-              <p className="font-semibold text-green-400">Wallet Connected</p>
-              <p className="text-xs text-gray-400 font-mono">
+              <div className="flex items-center gap-2">
+                <p className="font-semibold text-green-400">Connected</p>
+                <div className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse"></div>
+              </div>
+              <p className="text-xs text-gray-500 font-mono">
                 {account?.slice(0, 6)}...{account?.slice(-4)}
               </p>
             </div>
           </div>
+          
+          {/* Balances */}
           <div className="text-right">
-            <div className="flex items-center justify-end gap-1.5 mb-0.5">
-              <div className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse"></div>
-              <p className="text-sm font-bold text-white">{parseFloat(balances.bnb || '0').toFixed(4)} BNB</p>
+            <div className="flex items-center justify-end gap-2 mb-1">
+              <div className="text-sm font-bold text-white">{parseFloat(balances.bnb || '0').toFixed(4)}</div>
+              <div className="text-[10px] text-yellow-500 font-medium px-1.5 py-0.5 rounded bg-yellow-500/10">BNB</div>
             </div>
-            <p className="text-xs text-electric-purple font-medium">
-              {(() => {
-                const val = parseFloat(balances.usdt || '0');
-                if (val >= 1000000) return `${(val / 1000000).toFixed(2)}M`;
-                if (val >= 1000) return `${(val / 1000).toFixed(2)}K`;
-                return val.toFixed(2);
-              })()} USDT
-            </p>
+            <div className="flex items-center justify-end gap-2">
+              <div className="text-sm font-medium text-electric-purple">
+                {(() => {
+                  const val = parseFloat(balances.usdt || '0');
+                  if (val >= 1000000) return `${(val / 1000000).toFixed(2)}M`;
+                  if (val >= 1000) return `${(val / 1000).toFixed(2)}K`;
+                  return val.toFixed(2);
+                })()}
+              </div>
+              <div className="text-[10px] text-electric-purple font-medium px-1.5 py-0.5 rounded bg-electric-purple/10">USDT</div>
+            </div>
           </div>
         </div>
       </div>
