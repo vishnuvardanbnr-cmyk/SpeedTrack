@@ -5,7 +5,6 @@ import { useWeb3 } from "@/lib/web3/Web3Context";
 import { getRecentActions, formatActionType, formatTimestamp } from "@/lib/web3/transactions";
 import TransactionSummary from "@/components/speedtrack/sections/transactions/TransactionSummary";
 import FilterControls from "@/components/speedtrack/sections/transactions/FilterControls";
-import ExportOptions from "@/components/speedtrack/sections/transactions/ExportOptions";
 
 export default function TransactionsPage() {
   const { account, isConnected, isCorrectChain } = useWeb3();
@@ -138,7 +137,6 @@ export default function TransactionsPage() {
           </div>
         )}
       </section>
-      <ExportOptions />
     </main>
   );
 }
