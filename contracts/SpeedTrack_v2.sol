@@ -1177,6 +1177,16 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
                 u.totalROIDistributed, u.eligibleForGlobal, u.isActivated, u.profileCompleted);
     }
 
+    function getUserProfile(address _user) external view returns (
+        string memory name,
+        string memory email,
+        string memory countryCode,
+        string memory mobileNumber
+    ) {
+        User storage u = users[_user];
+        return (u.name, u.email, u.countryCode, u.mobileNumber);
+    }
+
     function getActiveInvestment(address _user) external view returns (uint256) {
         User storage user = users[_user];
         if (user.capitalReturned >= user.investedAmount) return 0;

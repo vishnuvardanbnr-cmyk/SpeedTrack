@@ -121,9 +121,16 @@ export async function getUserDetails(address: string) {
     // Get full user data using getUser
     const userData = await speedTrack.getUser(address);
     
-    // Extract country code and mobile number from userData
-    const countryCode = userData.countryCode || userData[2] || '';
-    const mobileNumber = userData.mobileNumber || userData[3] || '';
+    // Get profile data (name, email, countryCode, mobileNumber) from getUserProfile
+    let countryCode = '';
+    let mobileNumber = '';
+    try {
+      const profileData = await speedTrack.getUserProfile(address);
+      countryCode = profileData.countryCode || profileData[2] || '';
+      mobileNumber = profileData.mobileNumber || profileData[3] || '';
+    } catch (profileError) {
+      console.log('getUserProfile not available, using fallback');
+    }
     
     const result = {
       name: userData.name || userData[0] || '',
