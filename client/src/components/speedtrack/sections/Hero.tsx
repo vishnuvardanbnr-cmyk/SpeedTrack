@@ -113,21 +113,6 @@ export default function Hero() {
           </span>
         </div>
 
-        {/* Quick stats preview */}
-        <div className="mt-8 grid grid-cols-3 gap-3 animate-slide-up" style={{ animationDelay: '0.4s' }}>
-          <div className="glass-card rounded-xl p-3 text-center">
-            <p className="text-lg font-bold text-neon-blue">2X</p>
-            <p className="text-[10px] text-gray-400">Returns</p>
-          </div>
-          <div className="glass-card rounded-xl p-3 text-center">
-            <p className="text-lg font-bold text-electric-purple">10%</p>
-            <p className="text-[10px] text-gray-400">ST Rewards</p>
-          </div>
-          <div className="glass-card rounded-xl p-3 text-center">
-            <p className="text-lg font-bold text-green-400">24/7</p>
-            <p className="text-[10px] text-gray-400">Automated</p>
-          </div>
-        </div>
       </div>
     </section>
   );
