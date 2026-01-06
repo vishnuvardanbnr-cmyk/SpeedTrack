@@ -1,116 +1,74 @@
-# SpeedTrack - DeFi Investment Platform
+# SpeedTrack - Web3 Racing Finance Platform
 
 ## Overview
-SpeedTrack is a decentralized investment platform frontend for Solidity smart contracts that handle investment pools, referral systems, and token rewards. The platform enables users to:
-- Register with referral codes
-- Activate accounts at different levels (1-5)
-- Invest in personal and global pools
-- Earn daily ROI and referral income
-- Track transactions and team performance
 
-## Project Architecture
+SpeedTrack is a Web3 decentralized finance (DeFi) application built around a "2X Pool" investment system. The platform enables users to connect cryptocurrency wallets, register with referral codes, activate accounts through tiered investment levels, and participate in automated pool investment cycles. Users can earn through ROI distributions, referral commissions, and ST token rewards. The application interacts with Solidity smart contracts deployed on a blockchain network for all financial operations.
 
-### Frontend (client/)
-- **Framework**: React with TypeScript
-- **Routing**: Wouter
-- **State Management**: TanStack Query v5
-- **UI Components**: Shadcn/ui
-- **Styling**: Tailwind CSS with custom design tokens
-- **Forms**: React Hook Form with Zod validation
+## User Preferences
 
-### Backend (server/)
-- **Framework**: Express.js
-- **Storage**: In-memory storage (simulates blockchain data)
-- **API**: RESTful endpoints for all operations
+Preferred communication style: Simple, everyday language.
 
-### Shared (shared/)
-- **schema.ts**: Data models, types, and contract constants
+## System Architecture
 
-## Key Features
+### Frontend Architecture
+- **Framework**: React 18 with TypeScript
+- **Routing**: Wouter (lightweight React router)
+- **State Management**: TanStack React Query for server state, React Context for Web3 wallet state
+- **Styling**: Tailwind CSS with custom theme (neon-blue, electric-purple, dark-primary color scheme)
+- **UI Components**: shadcn/ui component library (Radix UI primitives with custom styling)
+- **Build Tool**: Vite with Replit-specific plugins for development
 
-### Landing Page (/)
-- Hero section with call-to-action
-- Features showcase (4 cards)
-- How it works steps
-- Activation levels display
-- Registration modal
+### Backend Architecture
+- **Runtime**: Node.js with Express
+- **Language**: TypeScript (ESM modules)
+- **API Pattern**: RESTful endpoints prefixed with `/api`
+- **Build**: esbuild for server bundling, Vite for client
 
-### Dashboard (/dashboard)
-- Stats overview (Total Invested, ROI Balance, Referrals, Reward Points)
-- Quick actions
-- Pool previews
-- Recent transactions
+### Data Storage
+- **ORM**: Drizzle ORM with PostgreSQL dialect
+- **Schema Location**: `shared/schema.ts` (shared between client and server)
+- **Migrations**: Drizzle Kit with migrations in `/migrations` directory
+- **Database**: PostgreSQL (requires DATABASE_URL environment variable)
+- **In-Memory Fallback**: MemStorage class available for development/testing
 
-### Investment (/dashboard/invest)
-- Pool cards with progress bars
-- Tabs for All/Personal/Global pools
-- Investment modal with fee breakdown
+### Web3 Integration
+- **Wallet Connection**: Custom Web3Context provider managing wallet state
+- **Smart Contract Interaction**: Ethers.js library for blockchain communication
+- **Contract Location**: `client/src/lib/web3/` directory contains all blockchain logic
+- **Key Features**: Account activation, pool investments, ROI claiming, referral tracking, ST token trading
+- **Network Configuration**: Configurable blockchain network settings
 
-### My Pools (/dashboard/pools)
-- Active/Filled pool tracking
-- User investments list
+### Key Design Patterns
+- **Monorepo Structure**: Client code in `/client`, server in `/server`, shared types in `/shared`
+- **Path Aliases**: `@/` maps to `client/src`, `@shared/` maps to `shared` directory
+- **Component Organization**: 
+  - `components/speedtrack/` for domain-specific components (modals, sections, guards, UI)
+  - `components/ui/` for shadcn primitive components
+- **Flow Guards**: Multi-step registration flow with guards preventing access before completion
+- **Error Handling**: Custom error parser for smart contract errors, toast notification system
 
-### Referrals (/dashboard/referrals)
-- Team stats
-- Level income structure (10 levels)
-- Referral code sharing
-- Direct referrals list
+### Authentication Flow
+- Wallet-based authentication (no traditional username/password for end users)
+- Multi-step registration: Connect wallet → Register with referral → Complete profile → Activate account
+- Protected routes check wallet connection and registration status
 
-### Transactions (/dashboard/transactions)
-- Full transaction history
-- Filtering by type
-- Export functionality
+## External Dependencies
 
-### Profile (/dashboard/profile)
-- Personal information form
-- Wallet information
-- Activation level management
+### Blockchain
+- **Network**: Configurable EVM-compatible blockchain
+- **Smart Contracts**: 
+  - SpeedTrack main contract (pool investments, referrals, ROI distribution)
+  - STToken contract (ERC20 token with liquidity pool mechanics)
+  - USDT token contract (stablecoin for transactions)
 
-## API Endpoints
+### Third-Party Services
+- **Font Awesome**: Icon library loaded via CDN
+- **Google Fonts**: Orbitron and Poppins fonts for typography
 
-### Users
-- `POST /api/users/register` - Register new user
-- `GET /api/users/me` - Get current user
-- `PATCH /api/users/me` - Update profile
-- `GET /api/users/me/stats` - Get dashboard stats
-- `POST /api/users/activate` - Activate/upgrade level
-
-### Pools
-- `GET /api/pools/active` - Get active pools
-- `GET /api/pools/:id` - Get pool by ID
-
-### Investments
-- `POST /api/investments` - Create investment
-- `GET /api/investments/me` - Get user investments
-
-### Transactions
-- `GET /api/transactions` - Get all transactions
-
-### Referrals
-- `GET /api/referrals/direct` - Get direct referrals
-
-## Contract Constants
-- **Activation Fees**: $10, $20, $30, $50, $100 (levels 1-5)
-- **Max Investments**: $500, $1000, $2000, $5000, $10000 (levels 1-5)
-- **Level Income %**: 4%, 2%, 1%, 0.4%, 0.4%, 0.4%, 0.4%, 0.4%, 0.4%, 0.6%
-- **Daily ROI**: 0.3%
-
-## Design System
-- **Fonts**: Inter (sans), JetBrains Mono (mono)
-- **Theme**: Dark/Light mode with toggle
-- **Colors**: Blue primary (#1d4ed8), semantic success/error states
-- **Components**: Cards, badges, progress bars, modals, forms
-
-## Demo Data
-The app includes demo data for testing:
-- Admin user (SPEEDTRACK referral code)
-- Demo user with Level 3 activation
-- 5 referral users
-- Sample transactions and investments
-- Active pools (personal and global)
-
-## Running the Application
-```bash
-npm run dev
-```
-The server starts on port 5000, serving both API and frontend.
+### Key NPM Dependencies
+- `ethers`: Ethereum blockchain interaction
+- `@tanstack/react-query`: Server state management
+- `drizzle-orm` + `drizzle-zod`: Database ORM and schema validation
+- `express`: Node.js web server
+- `wouter`: Client-side routing
+- `zod`: Schema validation

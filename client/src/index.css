@@ -10,51 +10,51 @@
   --elevate-1: rgba(0,0,0, .03);
   --elevate-2: rgba(0,0,0, .08);
   --background: 0 0% 100%;
-  --foreground: 220 9% 12%;
-  --border: 220 9% 89%;
+  --foreground: 0 0% 9%;
+  --border: 0 0% 90%;
   --card: 0 0% 98%;
-  --card-foreground: 220 9% 12%;
-  --card-border: 0 0% 95%;
+  --card-foreground: 0 0% 9%;
+  --card-border: 0 0% 94%;
   --sidebar: 0 0% 96%;
-  --sidebar-foreground: 220 9% 12%;
+  --sidebar-foreground: 0 0% 9%;
   --sidebar-border: 0 0% 92%;
   --sidebar-primary: 217 91% 35%;
-  --sidebar-primary-foreground: 0 0% 98%;
-  --sidebar-accent: 220 14% 90%;
-  --sidebar-accent-foreground: 220 9% 12%;
+  --sidebar-primary-foreground: 217 91% 98%;
+  --sidebar-accent: 0 0% 92%;
+  --sidebar-accent-foreground: 0 0% 9%;
   --sidebar-ring: 217 91% 35%;
-  --popover: 0 0% 95%;
-  --popover-foreground: 220 9% 12%;
-  --popover-border: 0 0% 91%;
+  --popover: 0 0% 94%;
+  --popover-foreground: 0 0% 9%;
+  --popover-border: 0 0% 88%;
   --primary: 217 91% 35%;
-  --primary-foreground: 0 0% 98%;
-  --secondary: 220 14% 92%;
-  --secondary-foreground: 220 9% 12%;
-  --muted: 220 14% 93%;
-  --muted-foreground: 220 9% 35%;
-  --accent: 220 14% 94%;
-  --accent-foreground: 220 9% 12%;
-  --destructive: 0 84% 42%;
-  --destructive-foreground: 0 0% 98%;
-  --input: 220 9% 75%;
+  --primary-foreground: 217 91% 98%;
+  --secondary: 0 0% 91%;
+  --secondary-foreground: 0 0% 9%;
+  --muted: 0 0% 93%;
+  --muted-foreground: 0 0% 40%;
+  --accent: 217 15% 92%;
+  --accent-foreground: 217 15% 12%;
+  --destructive: 0 84% 32%;
+  --destructive-foreground: 0 84% 98%;
+  --input: 0 0% 75%;
   --ring: 217 91% 35%;
   --chart-1: 217 91% 35%;
-  --chart-2: 173 80% 32%;
-  --chart-3: 43 96% 38%;
-  --chart-4: 280 65% 42%;
-  --chart-5: 12 76% 48%;
-  --font-sans: 'Inter', sans-serif;
+  --chart-2: 198 88% 32%;
+  --chart-3: 262 83% 38%;
+  --chart-4: 340 82% 35%;
+  --chart-5: 24 90% 38%;
+  --font-sans: Open Sans, sans-serif;
   --font-serif: Georgia, serif;
-  --font-mono: 'JetBrains Mono', monospace;
+  --font-mono: Menlo, monospace;
   --radius: .5rem;
-  --shadow-2xs: 0px 2px 0px 0px hsl(217 91% 35% / 0.00);
-  --shadow-xs: 0px 2px 0px 0px hsl(217 91% 35% / 0.00);
-  --shadow-sm: 0px 2px 0px 0px hsl(217 91% 35% / 0.00), 0px 1px 2px -1px hsl(217 91% 35% / 0.00);
-  --shadow: 0px 2px 0px 0px hsl(217 91% 35% / 0.00), 0px 1px 2px -1px hsl(217 91% 35% / 0.00);
-  --shadow-md: 0px 2px 0px 0px hsl(217 91% 35% / 0.00), 0px 2px 4px -1px hsl(217 91% 35% / 0.00);
-  --shadow-lg: 0px 2px 0px 0px hsl(217 91% 35% / 0.00), 0px 4px 6px -1px hsl(217 91% 35% / 0.00);
-  --shadow-xl: 0px 2px 0px 0px hsl(217 91% 35% / 0.00), 0px 8px 10px -1px hsl(217 91% 35% / 0.00);
-  --shadow-2xl: 0px 2px 0px 0px hsl(217 91% 35% / 0.00);
+  --shadow-2xs: 0px 2px 0px 0px hsl(0 0% 0% / 0.00);
+  --shadow-xs: 0px 2px 0px 0px hsl(0 0% 0% / 0.00);
+  --shadow-sm: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 1px 2px -1px hsl(0 0% 0% / 0.00);
+  --shadow: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 1px 2px -1px hsl(0 0% 0% / 0.00);
+  --shadow-md: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 2px 4px -1px hsl(0 0% 0% / 0.00);
+  --shadow-lg: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 4px 6px -1px hsl(0 0% 0% / 0.00);
+  --shadow-xl: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 8px 10px -1px hsl(0 0% 0% / 0.00);
+  --shadow-2xl: 0px 2px 0px 0px hsl(0 0% 0% / 0.00);
   --tracking-normal: 0em;
   --spacing: 0.25rem;
 
@@ -93,48 +93,48 @@
   --opaque-button-border-intensity: 9;
   --elevate-1: rgba(255,255,255, .04);
   --elevate-2: rgba(255,255,255, .09);
-  --background: 220 14% 8%;
-  --foreground: 0 0% 95%;
-  --border: 220 14% 18%;
-  --card: 220 14% 10%;
-  --card-foreground: 0 0% 95%;
-  --card-border: 220 14% 13%;
-  --sidebar: 220 14% 12%;
-  --sidebar-foreground: 0 0% 95%;
-  --sidebar-border: 220 14% 15%;
-  --sidebar-primary: 217 91% 42%;
-  --sidebar-primary-foreground: 0 0% 98%;
-  --sidebar-accent: 220 18% 16%;
-  --sidebar-accent-foreground: 0 0% 95%;
-  --sidebar-ring: 217 91% 42%;
-  --popover: 220 14% 14%;
-  --popover-foreground: 0 0% 95%;
-  --popover-border: 220 14% 17%;
+  --background: 0 0% 7%;
+  --foreground: 0 0% 98%;
+  --border: 0 0% 16%;
+  --card: 0 0% 9%;
+  --card-foreground: 0 0% 98%;
+  --card-border: 0 0% 12%;
+  --sidebar: 0 0% 11%;
+  --sidebar-foreground: 0 0% 98%;
+  --sidebar-border: 0 0% 14%;
+  --sidebar-primary: 217 91% 35%;
+  --sidebar-primary-foreground: 217 91% 98%;
+  --sidebar-accent: 0 0% 14%;
+  --sidebar-accent-foreground: 0 0% 98%;
+  --sidebar-ring: 217 91% 35%;
+  --popover: 0 0% 12%;
+  --popover-foreground: 0 0% 98%;
+  --popover-border: 0 0% 15%;
   --primary: 217 91% 35%;
-  --primary-foreground: 0 0% 98%;
-  --secondary: 220 14% 18%;
-  --secondary-foreground: 0 0% 95%;
-  --muted: 220 14% 16%;
-  --muted-foreground: 220 8% 65%;
-  --accent: 220 14% 15%;
-  --accent-foreground: 0 0% 95%;
-  --destructive: 0 84% 35%;
-  --destructive-foreground: 0 0% 98%;
-  --input: 220 14% 30%;
-  --ring: 217 91% 42%;
-  --chart-1: 217 91% 55%;
-  --chart-2: 173 80% 52%;
-  --chart-3: 43 96% 58%;
-  --chart-4: 280 65% 62%;
-  --chart-5: 12 76% 58%;
-  --shadow-2xs: 0px 2px 0px 0px hsl(217 91% 35% / 0.00);
-  --shadow-xs: 0px 2px 0px 0px hsl(217 91% 35% / 0.00);
-  --shadow-sm: 0px 2px 0px 0px hsl(217 91% 35% / 0.00), 0px 1px 2px -1px hsl(217 91% 35% / 0.00);
-  --shadow: 0px 2px 0px 0px hsl(217 91% 35% / 0.00), 0px 1px 2px -1px hsl(217 91% 35% / 0.00);
-  --shadow-md: 0px 2px 0px 0px hsl(217 91% 35% / 0.00), 0px 2px 4px -1px hsl(217 91% 35% / 0.00);
-  --shadow-lg: 0px 2px 0px 0px hsl(217 91% 35% / 0.00), 0px 4px 6px -1px hsl(217 91% 35% / 0.00);
-  --shadow-xl: 0px 2px 0px 0px hsl(217 91% 35% / 0.00), 0px 8px 10px -1px hsl(217 91% 35% / 0.00);
-  --shadow-2xl: 0px 2px 0px 0px hsl(217 91% 35% / 0.00);
+  --primary-foreground: 217 91% 98%;
+  --secondary: 0 0% 15%;
+  --secondary-foreground: 0 0% 98%;
+  --muted: 0 0% 14%;
+  --muted-foreground: 0 0% 65%;
+  --accent: 217 15% 13%;
+  --accent-foreground: 217 15% 93%;
+  --destructive: 0 84% 32%;
+  --destructive-foreground: 0 84% 98%;
+  --input: 0 0% 25%;
+  --ring: 217 91% 35%;
+  --chart-1: 217 91% 65%;
+  --chart-2: 198 88% 62%;
+  --chart-3: 262 83% 68%;
+  --chart-4: 340 82% 65%;
+  --chart-5: 24 90% 68%;
+  --shadow-2xs: 0px 2px 0px 0px hsl(0 0% 0% / 0.00);
+  --shadow-xs: 0px 2px 0px 0px hsl(0 0% 0% / 0.00);
+  --shadow-sm: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 1px 2px -1px hsl(0 0% 0% / 0.00);
+  --shadow: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 1px 2px -1px hsl(0 0% 0% / 0.00);
+  --shadow-md: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 2px 4px -1px hsl(0 0% 0% / 0.00);
+  --shadow-lg: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 4px 6px -1px hsl(0 0% 0% / 0.00);
+  --shadow-xl: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 8px 10px -1px hsl(0 0% 0% / 0.00);
+  --shadow-2xl: 0px 2px 0px 0px hsl(0 0% 0% / 0.00);
 
 /* Fallback for older browsers */
   --sidebar-primary-border: hsl(var(--sidebar-primary));
@@ -285,4 +285,73 @@
   .border.hover-elevate:not(.no-hover-interaction-elevate)::after {
     inset: -1px;
   }
+
+  /* SpeedTrack Utilities */
+  .glow-border {
+    border: 2px solid transparent;
+    background: linear-gradient(45deg, #00FFFF, #7A00FF) border-box;
+    -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: exclude;
+    mask-composite: exclude;
+  }
+
+  .neon-glow {
+    box-shadow: 0 0 20px rgba(0, 255, 255, 0.5), 0 0 40px rgba(122, 0, 255, 0.3);
+  }
+
+  .racing-track {
+    background: linear-gradient(90deg, transparent 0%, #00FFFF 45%, #7A00FF 55%, transparent 100%);
+    background-size: 200% 100%;
+    animation: racing 2s linear infinite;
+  }
+
+  .pool-progress-track {
+    background: linear-gradient(45deg, transparent 0%, #00FFFF 25%, transparent 50%, #7A00FF 75%, transparent 100%);
+    background-size: 200% 200%;
+    animation: poolProgress 3s linear infinite;
+  }
+
+  .hide-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .hide-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .touch-target {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .safe-area-inset {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .animate-fadeIn {
+    animation: fadeIn 0.3s ease-out;
+  }
+}
+
+@keyframes racing {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes poolProgress {
+  0% { background-position: 0% 0%; }
+  100% { background-position: 100% 100%; }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes rewardGlow {
+  0% { box-shadow: 0 0 10px rgba(0, 255, 255, 0.3); }
+  100% { box-shadow: 0 0 30px rgba(0, 255, 255, 0.8), 0 0 50px rgba(122, 0, 255, 0.5); }
 }

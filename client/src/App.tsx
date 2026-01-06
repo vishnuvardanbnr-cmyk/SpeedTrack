@@ -3,17 +3,32 @@ import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { ThemeProvider } from "@/components/theme-provider";
-import NotFound from "@/pages/not-found";
+import { Web3Provider } from "@/lib/web3/Web3Context";
 import Home from "@/pages/home";
-import DashboardLayout from "@/pages/dashboard/layout";
+import Dashboard from "@/pages/dashboard";
+import Profile from "@/pages/profile";
+import Wallet from "@/pages/wallet";
+import Referral from "@/pages/referral";
+import Income from "@/pages/income";
+import Trade from "@/pages/trade";
+import Activate from "@/pages/activate";
+import Transactions from "@/pages/transactions";
+import RefRedirect from "@/pages/ref-redirect";
+import NotFound from "@/pages/not-found";
 
 function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
-      <Route path="/dashboard" component={DashboardLayout} />
-      <Route path="/dashboard/:rest*" component={DashboardLayout} />
+      <Route path="/ref/:code" component={RefRedirect} />
+      <Route path="/dashboard" component={Dashboard} />
+      <Route path="/profile" component={Profile} />
+      <Route path="/wallet" component={Wallet} />
+      <Route path="/referral" component={Referral} />
+      <Route path="/income" component={Income} />
+      <Route path="/trade" component={Trade} />
+      <Route path="/activate" component={Activate} />
+      <Route path="/transactions" component={Transactions} />
       <Route component={NotFound} />
     </Switch>
   );
@@ -22,12 +37,14 @@ function Router() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider>
-        <TooltipProvider>
+      <TooltipProvider>
+        <Web3Provider>
+          <div className="min-h-screen bg-dark-primary text-white font-poppins">
+            <Router />
+          </div>
           <Toaster />
-          <Router />
-        </TooltipProvider>
-      </ThemeProvider>
+        </Web3Provider>
+      </TooltipProvider>
     </QueryClientProvider>
   );
 }

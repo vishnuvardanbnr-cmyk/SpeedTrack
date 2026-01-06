@@ -81,11 +81,16 @@ export default {
           busy: "rgb(239 68 68)",
           offline: "rgb(156 163 175)",
         },
+        "neon-blue": "#00FFFF",
+        "dark-primary": "#000010",
+        "electric-purple": "#7A00FF",
       },
       fontFamily: {
         sans: ["var(--font-sans)"],
         serif: ["var(--font-serif)"],
         mono: ["var(--font-mono)"],
+        poppins: ["Poppins", "sans-serif"],
+        orbitron: ["Orbitron", "monospace"],
       },
       keyframes: {
         "accordion-down": {
