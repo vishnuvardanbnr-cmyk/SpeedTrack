@@ -306,6 +306,64 @@ export async function getUserCurrentPoolInfo(userAddress: string): Promise<UserP
           poolInfo.personalPoolFilled = poolData[1];
         }
       }
+    } else {
+      // For regular users, find their root leader and get their pool info
+      // Walk up the referral chain to find the root leader
+      const referrer = userData.referrer ?? userData[3];
+      
+      if (referrer && referrer !== ethers.ZeroAddress) {
+        let currentAddress = referrer;
+        let rootLeader: string | null = null;
+        
+        // Walk up to 12 levels to find root leader
+        for (let i = 0; i < 12; i++) {
+          try {
+            const refData = await speedTrack.getUser(currentAddress);
+            const isRefRootLeader = refData.isRootLeader ?? refData[4];
+            
+            if (isRefRootLeader) {
+              rootLeader = currentAddress;
+              break;
+            }
+            
+            const nextReferrer = refData.referrer ?? refData[3];
+            if (!nextReferrer || nextReferrer === ethers.ZeroAddress) {
+              break;
+            }
+            currentAddress = nextReferrer;
+          } catch (e) {
+            console.error('Error walking referral chain:', e);
+            break;
+          }
+        }
+        
+        // If we found a root leader, get their pool info
+        if (rootLeader) {
+          poolInfo.assignedRootLeader = rootLeader;
+          
+          try {
+            const viewer = await getSpeedTrackViewerReadOnly();
+            const leaderMeta = await viewer.getRootLeaderPoolMeta(rootLeader);
+            const leaderPoolCount = Number(leaderMeta.poolCount ?? leaderMeta[0]);
+            
+            if (leaderPoolCount > 0) {
+              poolInfo.assignedPoolIndex = Number(leaderMeta.latestPoolIndex ?? leaderMeta[1]);
+              poolInfo.assignedPoolSize = leaderMeta.latestPoolSize ?? leaderMeta[2];
+              poolInfo.assignedPoolFilled = leaderMeta.latestPoolFilled ?? leaderMeta[3];
+            }
+          } catch (viewerError) {
+            // Fallback to main contract
+            const poolCount = Number(await speedTrack.getRootLeaderPoolCount(rootLeader));
+            if (poolCount > 0) {
+              const idx = Number(await speedTrack.rootLeaderPools(rootLeader, poolCount - 1));
+              poolInfo.assignedPoolIndex = idx;
+              const poolData = await speedTrack.getPoolInfo(idx);
+              poolInfo.assignedPoolSize = poolData[0];
+              poolInfo.assignedPoolFilled = poolData[1];
+            }
+          }
+        }
+      }
     }
     
     // DEBUG: Log raw contract data
