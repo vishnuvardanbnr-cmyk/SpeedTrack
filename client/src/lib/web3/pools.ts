@@ -50,15 +50,13 @@ export async function getPoolInfo(poolIndex: number): Promise<PoolInfo> {
     const speedTrack = await getSpeedTrackReadOnly();
     const poolData = await speedTrack.getPoolInfo(poolIndex);
     
-    // Contract returns tuple: [poolOwner, size, currentFilled, isFull, isGlobal]
-    // Access by index since contract returns array/tuple
-    const owner = poolData[0] || ethers.ZeroAddress;
-    const size = safeFormatUnits(poolData[1], USDT_DECIMALS);
-    const currentFilled = safeFormatUnits(poolData[2], USDT_DECIMALS);
-    const isFull = poolData[3] || false;
-    const isGlobal = poolData[4] || false;
-    const unpaidCapital = '0'; // Not in this deployed contract version
-    const queueLength = 0; // Not in this deployed contract version
+    // Contract returns tuple: [size, currentFilled, isGlobal, poolOwner, unpaidCapital, queueLength]
+    const size = safeFormatUnits(poolData[0] || poolData.size, USDT_DECIMALS);
+    const currentFilled = safeFormatUnits(poolData[1] || poolData.currentFilled, USDT_DECIMALS);
+    const isGlobal = poolData[2] ?? poolData.isGlobal ?? false;
+    const owner = poolData[3] || poolData.poolOwner || ethers.ZeroAddress;
+    const unpaidCapital = safeFormatUnits(poolData[4] || poolData.unpaidCapital || 0, USDT_DECIMALS);
+    const queueLength = Number(poolData[5] || poolData.queueLength || 0);
     
     // Safe division with validation
     const sizeNum = parseFloat(size);

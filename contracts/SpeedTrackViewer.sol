@@ -11,7 +11,7 @@ interface ISpeedTrack {
         uint256 investedAmount,
         uint256 capitalReturned,
         uint256 virtualROIBalance,
-        uint256 rewardPoints,
+        uint256 totalROIDistributed,
         bool eligibleForGlobal,
         bool isActivated,
         bool profileCompleted
@@ -32,9 +32,10 @@ interface ISpeedTrack {
     function getPoolInfo(uint256 _poolIndex) external view returns (
         uint256 size,
         uint256 currentFilled,
-        bool isFull,
         bool isGlobal,
-        address poolOwner
+        address poolOwner,
+        uint256 unpaidCapital,
+        uint256 queueLength
     );
 }
 
@@ -80,7 +81,7 @@ contract SpeedTrackViewer {
             uint256 activationLevel,
             address referrer,
             bool isRootLeader,
-            ,,,, // investedAmount, capitalReturned, virtualROIBalance, rewardPoints
+            ,,,, // investedAmount, capitalReturned, virtualROIBalance, totalROIDistributed
             , // eligibleForGlobal
             bool isActivated,
             // profileCompleted
@@ -104,7 +105,7 @@ contract SpeedTrackViewer {
             ,,, // name, email, activationLevel
             ,  // referrer
             bool isRootLeader,
-            ,,,, // investedAmount, capitalReturned, virtualROIBalance, rewardPoints
+            ,,,, // investedAmount, capitalReturned, virtualROIBalance, totalROIDistributed
             bool eligibleForGlobal,
             ,  // isActivated
                // profileCompleted
@@ -115,7 +116,7 @@ contract SpeedTrackViewer {
         
         // Get global pool info
         uint256 globalPoolIdx = speedTrack.currentGlobalPoolIndex();
-        (uint256 globalSize, uint256 globalFilled,,,) = speedTrack.getPoolInfo(globalPoolIdx);
+        (uint256 globalSize, uint256 globalFilled,,,,) = speedTrack.getPoolInfo(globalPoolIdx);
         
         info.globalPoolIndex = globalPoolIdx;
         info.globalPoolNumber = speedTrack.currentGlobalPoolNumber();
@@ -129,7 +130,7 @@ contract SpeedTrackViewer {
             if (personalPoolCount > 0) {
                 uint256 idx = speedTrack.rootLeaderPools(_user, personalPoolCount - 1);
                 info.personalPoolIndex = idx;
-                (uint256 pSize, uint256 pFilled,,,) = speedTrack.getPoolInfo(idx);
+                (uint256 pSize, uint256 pFilled,,,,) = speedTrack.getPoolInfo(idx);
                 info.personalPoolSize = pSize;
                 info.personalPoolFilled = pFilled;
             }
@@ -150,7 +151,7 @@ contract SpeedTrackViewer {
                     if (cnt > 0) {
                         uint256 idx = speedTrack.rootLeaderPools(rootLeader, cnt - 1);
                         info.assignedPoolIndex = idx;
-                        (uint256 aSize, uint256 aFilled,,,) = speedTrack.getPoolInfo(idx);
+                        (uint256 aSize, uint256 aFilled,,,,) = speedTrack.getPoolInfo(idx);
                         info.assignedPoolSize = aSize;
                         info.assignedPoolFilled = aFilled;
                     }
@@ -172,7 +173,7 @@ contract SpeedTrackViewer {
             bool isRootLeader,
             uint256 investedAmount,
             uint256 capReturned,
-            ,,  // virtualROIBalance, rewardPoints
+            ,,  // virtualROIBalance, totalROIDistributed
             bool eligibleForGlobal,
             ,   // isActivated
                 // profileCompleted
@@ -220,7 +221,7 @@ contract SpeedTrackViewer {
     ) {
         poolIndex = speedTrack.currentGlobalPoolIndex();
         poolNumber = speedTrack.currentGlobalPoolNumber();
-        (size, filled,,,) = speedTrack.getPoolInfo(poolIndex);
+        (size, filled,,,,) = speedTrack.getPoolInfo(poolIndex);
         prevPoolIndex = speedTrack.previousGlobalPoolIndex(poolIndex);
         uint256 noPool = speedTrack.NO_POOL();
         if (prevPoolIndex != noPool) {
