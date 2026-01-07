@@ -1,0 +1,147 @@
+
+Reading package lists... Done
+Building dependency tree... Done
+Reading state information... Done
+nodejs is already the newest version (20.19.6-1nodesource1).
+0 upgraded, 0 newly installed, 0 to remove and 76 not upgraded.
+
+added 133 packages in 14s
+
+13 packages are looking for funding
+  run `npm fund` for details
+
+added 108 packages, and audited 488 packages in 10s
+
+70 packages are looking for funding
+  run `npm fund` for details
+
+3 high severity vulnerabilities
+
+To address all issues, run:
+  npm audit fix
+
+Run `npm audit` for details.
+
+> rest-express@1.0.0 build
+> tsx script/build.ts
+
+building client...
+vite v7.3.0 building client environment for production...
+transforming (1) src/main.tsx
+A PostCSS plugin did not pass the `from` option to `postcss.parse`. This may cause imported assets to be incorrectly transformed. If you've recently added a PostCSS plugin that raised this warning, please contact the package author to fix the issue.
+✓ 1885 modules transformed.
+[plugin vite:reporter] 
+(!) /var/www/speedtrack/client/src/lib/web3/contracts.ts is dynamically imported by /var/www/speedtrack/client/src/lib/web3/rootLeader.ts but also statically imported by /var/www/speedtrack/client/src/components/speedtrack/layout/DashboardHeader.tsx, /var/www/speedtrack/client/src/lib/web3/Web3Context.tsx, /var/www/speedtrack/client/src/lib/web3/activation.ts, /var/www/speedtrack/client/src/lib/web3/directReferrals.ts, /var/www/speedtrack/client/src/lib/web3/poolInvestments.ts, /var/www/speedtrack/client/src/lib/web3/pools.ts, /var/www/speedtrack/client/src/lib/web3/referralCode.ts, /var/www/speedtrack/client/src/lib/web3/referrals.ts, /var/www/speedtrack/client/src/lib/web3/registration.ts, /var/www/speedtrack/client/src/lib/web3/rewards.ts, /var/www/speedtrack/client/src/lib/web3/rootLeader.ts, /var/www/speedtrack/client/src/lib/web3/systemConfig.ts, /var/www/speedtrack/client/src/lib/web3/teamStats.ts, /var/www/speedtrack/client/src/lib/web3/trading.ts, /var/www/speedtrack/client/src/lib/web3/transactions.ts, dynamic import will not move module into another chunk.
+
+[plugin vite:reporter] 
+(!) /var/www/speedtrack/client/src/lib/web3/activation.ts is dynamically imported by /var/www/speedtrack/client/src/components/speedtrack/sections/JoinNow.tsx, /var/www/speedtrack/client/src/components/speedtrack/sections/profile/PersonalInfo.tsx, /var/www/speedtrack/client/src/pages/home.tsx but also statically imported by /var/www/speedtrack/client/src/components/speedtrack/layout/UpgradeButton.tsx, /var/www/speedtrack/client/src/components/speedtrack/modals/ActivationModal.tsx, /var/www/speedtrack/client/src/components/speedtrack/modals/ProfileCompleteModal.tsx, /var/www/speedtrack/client/src/components/speedtrack/sections/Hero.tsx, /var/www/speedtrack/client/src/components/speedtrack/sections/PoolProgress.tsx, /var/www/speedtrack/client/src/components/speedtrack/sections/profile/PersonalInfo.tsx, /var/www/speedtrack/client/src/components/speedtrack/sections/profile/ProfileHeader.tsx, /var/www/speedtrack/client/src/lib/hooks/useUserFlow.ts, /var/www/speedtrack/client/src/pages/activate.tsx, /var/www/speedtrack/client/src/pages/dashboard.tsx, /var/www/speedtrack/client/src/pages/profile.tsx, dynamic import will not move module into another chunk.
+
+[plugin vite:reporter] 
+(!) /var/www/speedtrack/client/src/lib/web3/referralCode.ts is dynamically imported by /var/www/speedtrack/client/src/lib/web3/referrals.ts, /var/www/speedtrack/client/src/lib/web3/referrals.ts but also statically imported by /var/www/speedtrack/client/src/lib/web3/referrals.ts, dynamic import will not move module into another chunk.
+
+../dist/public/index.html                         2.63 kB │ gzip:   1.06 kB
+../dist/public/assets/index-CMoOtepl.css        131.61 kB │ gzip:  20.51 kB
+../dist/public/assets/teamStats-DPq_ZNz5.js       1.06 kB │ gzip:   0.52 kB
+../dist/public/assets/systemConfig-TN5pvwgB.js    1.07 kB │ gzip:   0.48 kB
+../dist/public/assets/index-Cndwf-Fa.js         782.53 kB │ gzip: 232.58 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 24.11s
+building server...
+
+  dist/index.cjs  887.3kb
+
+⚡ Done in 457ms
+
+                        -------------
+
+__/\\\\\\\\\\\\\____/\\\\____________/\\\\____/\\\\\\\\\_____
+ _\/\\\/////////\\\_\/\\\\\\________/\\\\\\__/\\\///////\\\___
+  _\/\\\_______\/\\\_\/\\\//\\\____/\\\//\\\_\///______\//\\\__
+   _\/\\\\\\\\\\\\\/__\/\\\\///\\\/\\\/_\/\\\___________/\\\/___
+    _\/\\\/////////____\/\\\__\///\\\/___\/\\\________/\\\//_____
+     _\/\\\_____________\/\\\____\///_____\/\\\_____/\\\//________
+      _\/\\\_____________\/\\\_____________\/\\\___/\\\/___________
+       _\/\\\_____________\/\\\_____________\/\\\__/\\\\\\\\\\\\\\\_
+        _\///______________\///______________\///__\///////////////__
+
+
+                          Runtime Edition
+
+        PM2 is a Production Process Manager for Node.js applications
+                     with a built-in Load Balancer.
+
+                Start and Daemonize any application:
+                $ pm2 start app.js
+
+                Load Balance 4 instances of api.js:
+                $ pm2 start api.js -i 4
+
+                Monitor in production:
+                $ pm2 monitor
+
+                Make pm2 auto-boot at server restart:
+                $ pm2 startup
+
+                To go further checkout:
+                http://pm2.io/
+
+
+                        -------------
+
+[PM2] Spawning PM2 daemon with pm2_home=/root/.pm2
+[PM2] PM2 Successfully daemonized
+[PM2] Starting /usr/bin/npm in fork_mode (1 instance)
+[PM2] Done.
+┌────┬────────────────────┬──────────┬──────┬───────────┬──────────┬──────────┐
+│ id │ name               │ mode     │ ↺    │ status    │ cpu      │ memory   │
+├────┼────────────────────┼──────────┼──────┼───────────┼──────────┼──────────┤
+│ 0  │ speedtrack         │ fork     │ 0    │ online    │ 0%       │ 27.4mb   │
+└────┴────────────────────┴──────────┴──────┴───────────┴──────────┴──────────┘
+[PM2] Saving current process list...
+[PM2] Successfully saved in /root/.pm2/dump.pm2
+[PM2] Init System found: systemd
+Platform systemd
+Template
+[Unit]
+Description=PM2 process manager
+Documentation=https://pm2.keymetrics.io/
+After=network.target
+
+[Service]
+Type=forking
+User=root
+LimitNOFILE=infinity
+LimitNPROC=infinity
+LimitCORE=infinity
+Environment=PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin
+Environment=PM2_HOME=/root/.pm2
+PIDFile=/root/.pm2/pm2.pid
+Restart=on-failure
+
+ExecStart=/usr/lib/node_modules/pm2/bin/pm2 resurrect
+ExecReload=/usr/lib/node_modules/pm2/bin/pm2 reload all
+ExecStop=/usr/lib/node_modules/pm2/bin/pm2 kill
+
+[Install]
+WantedBy=multi-user.target
+
+Target path
+/etc/systemd/system/pm2-root.service
+Command list
+[ 'systemctl enable pm2-root' ]
+[PM2] Writing init configuration in /etc/systemd/system/pm2-root.service
+[PM2] Making script booting at startup...
+[PM2] [-] Executing: systemctl enable pm2-root...
+Created symlink /etc/systemd/system/multi-user.target.wants/pm2-root.service → /etc/systemd/system/pm2-root.service.
+[PM2] [v] Command successfully executed.
++---------------------------------------+
+[PM2] Freeze a process list on reboot via:
+$ pm2 save
+
+[PM2] Remove init script via:
+$ pm2 unstartup systemd
+root@ubuntu-s-1vcpu-2gb-sgp1-01:/var/www/speedtrack# 
