@@ -102,35 +102,6 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
         uint256 level;
     }
 
-    struct UserBaseInfo {
-        bool isRegistered;
-        bool isActivated;
-        uint256 activationLevel;
-        uint256 activationAmount;
-        address referrer;
-        uint256 referrerType;
-        bool isRootLeader;
-    }
-
-    struct UserPoolInfo {
-        bool isRootLeader;
-        bool eligibleForGlobal;
-        bool hasPersonalPool;
-        uint256 personalPoolIndex;
-        uint256 personalPoolCount;
-        uint256 personalPoolSize;
-        uint256 personalPoolFilled;
-        bool showGlobalPool;
-        uint256 globalPoolIndex;
-        uint256 globalPoolNumber;  // User-facing: Global Pool 1, 2, 3...
-        uint256 globalPoolSize;
-        uint256 globalPoolFilled;
-        address assignedRootLeader;
-        uint256 assignedPoolIndex;
-        uint256 assignedPoolSize;
-        uint256 assignedPoolFilled;
-    }
-
     mapping(address => address[]) public directReferrals;
     mapping(address => uint256[12]) public levelTeamCount;
     mapping(address => uint256) public totalTeamSize;
@@ -500,69 +471,6 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
             }
         }
         return string(bUpper);
-    }
-
-    function getUserBaseInfo(address _user) external view returns (UserBaseInfo memory info) {
-        User storage user = users[_user];
-        
-        info.isRegistered = user.referrer != address(0) || user.isRootLeader || _user == owner();
-        info.isActivated = user.isActivated;
-        info.activationLevel = user.activationLevel;
-        
-        if (user.activationLevel > 0 && user.activationLevel <= 5) {
-            info.activationAmount = activationFees[user.activationLevel - 1] * DECIMALS;
-        }
-        
-        info.referrer = user.referrer;
-        info.referrerType = uint256(user.referrerType);
-        info.isRootLeader = user.isRootLeader;
-        
-        return info;
-    }
-
-    function getUserCurrentPoolInfo(address _user) external view returns (UserPoolInfo memory info) {
-        User storage user = users[_user];
-        info.isRootLeader = user.isRootLeader;
-        info.eligibleForGlobal = user.eligibleForGlobal;
-        
-        Pool storage globalPool = pools[currentGlobalPoolIndex];
-        info.globalPoolIndex = currentGlobalPoolIndex;
-        info.globalPoolNumber = currentGlobalPoolNumber;  // User-facing global pool number
-        info.globalPoolSize = globalPool.size;
-        info.globalPoolFilled = globalPool.currentFilled;
-        
-        if (user.isRootLeader) {
-            uint256 personalPoolCount = rootLeaderPools[_user].length;
-            info.hasPersonalPool = personalPoolCount > 0;
-            info.personalPoolCount = personalPoolCount;
-            if (personalPoolCount > 0) {
-                uint256 idx = rootLeaderPools[_user][personalPoolCount - 1];
-                info.personalPoolIndex = idx;
-                info.personalPoolSize = pools[idx].size;
-                info.personalPoolFilled = pools[idx].currentFilled;
-            }
-            info.showGlobalPool = user.eligibleForGlobal;
-        } else {
-            address rootLeader = findRootLeader(_user);
-            info.assignedRootLeader = rootLeader;
-            if (rootLeader != address(0)) {
-                if (users[rootLeader].eligibleForGlobal) {
-                    info.showGlobalPool = true;
-                    info.assignedPoolIndex = currentGlobalPoolIndex;
-                    info.assignedPoolSize = globalPool.size;
-                    info.assignedPoolFilled = globalPool.currentFilled;
-                } else {
-                    uint256 cnt = rootLeaderPools[rootLeader].length;
-                    if (cnt > 0) {
-                        uint256 idx = rootLeaderPools[rootLeader][cnt - 1];
-                        info.assignedPoolIndex = idx;
-                        info.assignedPoolSize = pools[idx].size;
-                        info.assignedPoolFilled = pools[idx].currentFilled;
-                    }
-                }
-            }
-        }
-        return info;
     }
 
     function findRootLeader(address _user) public view returns (address) {
@@ -1272,25 +1180,6 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
         return (p.size, p.currentFilled, p.isGlobal, p.owner, p.unpaidCapital, p.refundQueue.length);
     }
     
-    function getGlobalPoolStatus() external view returns (
-        uint256 poolIndex,
-        uint256 poolNumber,
-        uint256 size,
-        uint256 filled,
-        uint256 previousPoolIndex,
-        uint256 previousPoolNumber
-    ) {
-        poolIndex = currentGlobalPoolIndex;
-        poolNumber = currentGlobalPoolNumber;
-        Pool storage p = pools[currentGlobalPoolIndex];
-        size = p.size;
-        filled = p.currentFilled;
-        previousPoolIndex = previousGlobalPoolIndex[currentGlobalPoolIndex];
-        if (previousPoolIndex != NO_POOL) {
-            previousPoolNumber = globalPoolNumber[previousPoolIndex];
-        }
-    }
-    
     function getGlobalPoolNumberByIndex(uint256 _poolIndex) external view returns (uint256) {
         return globalPoolNumber[_poolIndex];
     }
@@ -1298,47 +1187,6 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
     function getPendingRefund(address _user, uint256 _poolIndex) external view returns (uint256) {
         if (_poolIndex >= pools.length) revert InvalidPool();
         return pools[_poolIndex].investments[_user];
-    }
-
-    function getUserInvestmentInfo(address _user) external view returns (
-        uint256 currentPoolIndex,
-        uint256 currentPoolInvestment,
-        uint256 totalInvested,
-        uint256 capitalReturned,
-        uint256 activeInvestment
-    ) {
-        User storage user = users[_user];
-        
-        if (user.isRootLeader) {
-            if (user.eligibleForGlobal) {
-                currentPoolIndex = currentGlobalPoolIndex;
-                currentPoolInvestment = pools[currentGlobalPoolIndex].investments[_user];
-            } else {
-                uint256 poolCount = rootLeaderPools[_user].length;
-                if (poolCount > 0) {
-                    currentPoolIndex = rootLeaderPools[_user][poolCount - 1];
-                    currentPoolInvestment = pools[currentPoolIndex].investments[_user];
-                }
-            }
-        } else {
-            address rootLeader = findRootLeader(_user);
-            if (rootLeader != address(0)) {
-                if (users[rootLeader].eligibleForGlobal) {
-                    currentPoolIndex = currentGlobalPoolIndex;
-                    currentPoolInvestment = pools[currentGlobalPoolIndex].investments[_user];
-                } else {
-                    uint256 poolCount = rootLeaderPools[rootLeader].length;
-                    if (poolCount > 0) {
-                        currentPoolIndex = rootLeaderPools[rootLeader][poolCount - 1];
-                        currentPoolInvestment = pools[currentPoolIndex].investments[_user];
-                    }
-                }
-            }
-        }
-        
-        totalInvested = user.investedAmount;
-        capitalReturned = user.capitalReturned;
-        activeInvestment = totalInvested > capitalReturned ? totalInvested - capitalReturned : 0;
     }
 
     function getUserTxRecords(address _user) external view returns (TxRecord[] memory) {
