@@ -18,49 +18,32 @@
         "type": "address"
       }
     ],
-    "name": "getUserBaseInfo",
+    "name": "getUserStatus",
     "outputs": [
       {
-        "components": [
-          {
-            "internalType": "bool",
-            "name": "isRegistered",
-            "type": "bool"
-          },
-          {
-            "internalType": "bool",
-            "name": "isActivated",
-            "type": "bool"
-          },
-          {
-            "internalType": "uint256",
-            "name": "activationLevel",
-            "type": "uint256"
-          },
-          {
-            "internalType": "uint256",
-            "name": "activationAmount",
-            "type": "uint256"
-          },
-          {
-            "internalType": "address",
-            "name": "referrer",
-            "type": "address"
-          },
-          {
-            "internalType": "uint256",
-            "name": "referrerType",
-            "type": "uint256"
-          },
-          {
-            "internalType": "bool",
-            "name": "isRootLeader",
-            "type": "bool"
-          }
-        ],
-        "internalType": "struct SpeedTrackViewer.UserBaseInfo",
-        "name": "info",
-        "type": "tuple"
+        "internalType": "bool",
+        "name": "isRegistered",
+        "type": "bool"
+      },
+      {
+        "internalType": "bool",
+        "name": "isActivated",
+        "type": "bool"
+      },
+      {
+        "internalType": "uint256",
+        "name": "activationLevel",
+        "type": "uint256"
+      },
+      {
+        "internalType": "bool",
+        "name": "isRootLeader",
+        "type": "bool"
+      },
+      {
+        "internalType": "bool",
+        "name": "eligibleForGlobal",
+        "type": "bool"
       }
     ],
     "stateMutability": "view",
@@ -74,127 +57,21 @@
         "type": "address"
       }
     ],
-    "name": "getUserCurrentPoolInfo",
-    "outputs": [
-      {
-        "components": [
-          {
-            "internalType": "bool",
-            "name": "isRootLeader",
-            "type": "bool"
-          },
-          {
-            "internalType": "bool",
-            "name": "eligibleForGlobal",
-            "type": "bool"
-          },
-          {
-            "internalType": "bool",
-            "name": "hasPersonalPool",
-            "type": "bool"
-          },
-          {
-            "internalType": "uint256",
-            "name": "personalPoolIndex",
-            "type": "uint256"
-          },
-          {
-            "internalType": "uint256",
-            "name": "personalPoolCount",
-            "type": "uint256"
-          },
-          {
-            "internalType": "uint256",
-            "name": "personalPoolSize",
-            "type": "uint256"
-          },
-          {
-            "internalType": "uint256",
-            "name": "personalPoolFilled",
-            "type": "uint256"
-          },
-          {
-            "internalType": "bool",
-            "name": "showGlobalPool",
-            "type": "bool"
-          },
-          {
-            "internalType": "uint256",
-            "name": "globalPoolIndex",
-            "type": "uint256"
-          },
-          {
-            "internalType": "uint256",
-            "name": "globalPoolNumber",
-            "type": "uint256"
-          },
-          {
-            "internalType": "uint256",
-            "name": "globalPoolSize",
-            "type": "uint256"
-          },
-          {
-            "internalType": "uint256",
-            "name": "globalPoolFilled",
-            "type": "uint256"
-          },
-          {
-            "internalType": "address",
-            "name": "assignedRootLeader",
-            "type": "address"
-          },
-          {
-            "internalType": "uint256",
-            "name": "assignedPoolIndex",
-            "type": "uint256"
-          },
-          {
-            "internalType": "uint256",
-            "name": "assignedPoolSize",
-            "type": "uint256"
-          },
-          {
-            "internalType": "uint256",
-            "name": "assignedPoolFilled",
-            "type": "uint256"
-          }
-        ],
-        "internalType": "struct SpeedTrackViewer.UserPoolInfo",
-        "name": "info",
-        "type": "tuple"
-      }
-    ],
-    "stateMutability": "view",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "address",
-        "name": "_user",
-        "type": "address"
-      }
-    ],
-    "name": "getUserInvestmentInfo",
+    "name": "getUserFinancials",
     "outputs": [
       {
         "internalType": "uint256",
-        "name": "currentPoolIndex",
-        "type": "uint256"
-      },
-      {
-        "internalType": "uint256",
-        "name": "currentPoolInvestment",
-        "type": "uint256"
-      },
-      {
-        "internalType": "uint256",
-        "name": "totalInvested",
+        "name": "investedAmount",
         "type": "uint256"
       },
       {
         "internalType": "uint256",
         "name": "capitalReturned",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "virtualROIBalance",
         "type": "uint256"
       },
       {
@@ -208,7 +85,7 @@
   },
   {
     "inputs": [],
-    "name": "getGlobalPoolStatus",
+    "name": "getGlobalPoolMeta",
     "outputs": [
       {
         "internalType": "uint256",
@@ -229,15 +106,97 @@
         "internalType": "uint256",
         "name": "filled",
         "type": "uint256"
-      },
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "_leader",
+        "type": "address"
+      }
+    ],
+    "name": "getRootLeaderPoolMeta",
+    "outputs": [
       {
         "internalType": "uint256",
-        "name": "prevPoolIndex",
+        "name": "poolCount",
         "type": "uint256"
       },
       {
         "internalType": "uint256",
-        "name": "prevPoolNumber",
+        "name": "latestPoolIndex",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "latestPoolSize",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "latestPoolFilled",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "_user",
+        "type": "address"
+      }
+    ],
+    "name": "getAssignedPool",
+    "outputs": [
+      {
+        "internalType": "address",
+        "name": "rootLeader",
+        "type": "address"
+      },
+      {
+        "internalType": "uint256",
+        "name": "poolIndex",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "poolSize",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "poolFilled",
+        "type": "uint256"
+      },
+      {
+        "internalType": "bool",
+        "name": "isGlobalPool",
+        "type": "bool"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "_level",
+        "type": "uint256"
+      }
+    ],
+    "name": "getActivationFee",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "",
         "type": "uint256"
       }
     ],

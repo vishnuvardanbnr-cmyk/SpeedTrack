@@ -15,11 +15,11 @@ export async function checkAccountActivation(address: string): Promise<boolean> 
     // Try SpeedTrackViewer first, fallback to main contract's getUser
     try {
       const viewer = await getSpeedTrackViewerReadOnly();
-      const baseInfo = await viewer.getUserBaseInfo(address);
-      const isActivated = baseInfo.isActivated;
-      const activationLevel = Number(baseInfo.activationLevel);
+      const status = await viewer.getUserStatus(address);
+      const isActivated = status.isActivated ?? status[1];
+      const activationLevel = Number(status.activationLevel ?? status[2]);
       
-      console.log('getUserBaseInfo (viewer) returned:', { isActivated, activationLevel, isRootLeader: baseInfo.isRootLeader });
+      console.log('getUserStatus (viewer) returned:', { isActivated, activationLevel, isRootLeader: status.isRootLeader ?? status[3] });
       console.log(isActivated ? '✅ User IS activated' : '❌ User is NOT activated');
       
       return isActivated;
@@ -117,13 +117,21 @@ export async function getUserDetails(address: string) {
     console.log('📞 getUserDetails called for:', address);
     const speedTrack = await getSpeedTrackReadOnly();
     
-    // Try viewer first for baseInfo, fallback to getUser
+    // Try viewer first for status, fallback to getUser
     let baseInfo: any = null;
     try {
       const viewer = await getSpeedTrackViewerReadOnly();
-      baseInfo = await viewer.getUserBaseInfo(address);
+      const status = await viewer.getUserStatus(address);
+      baseInfo = {
+        isRegistered: status.isRegistered ?? status[0],
+        isActivated: status.isActivated ?? status[1],
+        activationLevel: status.activationLevel ?? status[2],
+        referrer: ethers.ZeroAddress, // Not returned by getUserStatus
+        referrerType: 0,
+        isRootLeader: status.isRootLeader ?? status[3]
+      };
     } catch (viewerError) {
-      console.log('Viewer not available for baseInfo, using getUser fallback');
+      console.log('Viewer not available for status, using getUser fallback');
       const userData = await speedTrack.getUser(address);
       const referrer = userData.referrer || userData[3];
       const isRootLeader = userData.isRootLeader || userData[4];
@@ -206,8 +214,8 @@ export async function getUserId(address: string): Promise<string> {
     let isRegistered = false;
     try {
       const viewer = await getSpeedTrackViewerReadOnly();
-      const baseInfo = await viewer.getUserBaseInfo(address);
-      isRegistered = baseInfo.isRegistered;
+      const status = await viewer.getUserStatus(address);
+      isRegistered = status.isRegistered ?? status[0];
     } catch (viewerError) {
       const speedTrack = await getSpeedTrackReadOnly();
       const userData = await speedTrack.getUser(address);
@@ -256,9 +264,9 @@ export async function isUserRegistered(address: string): Promise<boolean> {
     let isRegistered = false;
     try {
       const viewer = await getSpeedTrackViewerReadOnly();
-      const baseInfo = await viewer.getUserBaseInfo(address);
-      isRegistered = baseInfo.isRegistered;
-      console.log('getUserBaseInfo (viewer) returned:', { isRegistered, isRootLeader: baseInfo.isRootLeader });
+      const status = await viewer.getUserStatus(address);
+      isRegistered = status.isRegistered ?? status[0];
+      console.log('getUserStatus (viewer) returned:', { isRegistered, isRootLeader: status.isRootLeader ?? status[3] });
     } catch (viewerError: any) {
       console.log('Viewer not available, falling back to getUser:', viewerError.shortMessage || viewerError.message);
       const speedTrack = await getSpeedTrackReadOnly();

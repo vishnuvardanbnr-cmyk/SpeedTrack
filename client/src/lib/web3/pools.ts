@@ -235,11 +235,58 @@ export interface UserPoolInfo {
 
 export async function getUserCurrentPoolInfo(userAddress: string): Promise<UserPoolInfo> {
   try {
-    // Try SpeedTrackViewer first, fallback to main contract
-    let poolInfo;
+    // Try SpeedTrackViewer first with granular calls, fallback to main contract
+    let poolInfo: any = {};
     try {
       const viewer = await getSpeedTrackViewerReadOnly();
-      poolInfo = await viewer.getUserCurrentPoolInfo(userAddress);
+      
+      // Get user status
+      const status = await viewer.getUserStatus(userAddress);
+      const isRootLeader = status.isRootLeader ?? status[3];
+      const eligibleForGlobal = status.eligibleForGlobal ?? status[4];
+      
+      // Get global pool meta
+      const globalMeta = await viewer.getGlobalPoolMeta();
+      
+      poolInfo = {
+        isRootLeader,
+        eligibleForGlobal,
+        hasPersonalPool: false,
+        personalPoolIndex: 0,
+        personalPoolCount: 0,
+        personalPoolSize: BigInt(0),
+        personalPoolFilled: BigInt(0),
+        showGlobalPool: eligibleForGlobal,
+        globalPoolIndex: globalMeta.poolIndex ?? globalMeta[0],
+        globalPoolNumber: globalMeta.poolNumber ?? globalMeta[1],
+        globalPoolSize: globalMeta.size ?? globalMeta[2],
+        globalPoolFilled: globalMeta.filled ?? globalMeta[3],
+        assignedRootLeader: ethers.ZeroAddress,
+        assignedPoolIndex: 0,
+        assignedPoolSize: BigInt(0),
+        assignedPoolFilled: BigInt(0)
+      };
+      
+      if (isRootLeader) {
+        // Get root leader's personal pool info
+        const leaderMeta = await viewer.getRootLeaderPoolMeta(userAddress);
+        poolInfo.personalPoolCount = Number(leaderMeta.poolCount ?? leaderMeta[0]);
+        poolInfo.hasPersonalPool = poolInfo.personalPoolCount > 0;
+        if (poolInfo.hasPersonalPool) {
+          poolInfo.personalPoolIndex = Number(leaderMeta.latestPoolIndex ?? leaderMeta[1]);
+          poolInfo.personalPoolSize = leaderMeta.latestPoolSize ?? leaderMeta[2];
+          poolInfo.personalPoolFilled = leaderMeta.latestPoolFilled ?? leaderMeta[3];
+        }
+      } else {
+        // Get assigned pool for regular user
+        const assigned = await viewer.getAssignedPool(userAddress);
+        poolInfo.assignedRootLeader = assigned.rootLeader ?? assigned[0];
+        poolInfo.assignedPoolIndex = Number(assigned.poolIndex ?? assigned[1]);
+        poolInfo.assignedPoolSize = assigned.poolSize ?? assigned[2];
+        poolInfo.assignedPoolFilled = assigned.poolFilled ?? assigned[3];
+        poolInfo.showGlobalPool = assigned.isGlobalPool ?? assigned[4];
+      }
+      
       console.log("Using SpeedTrackViewer for getUserCurrentPoolInfo");
     } catch (viewerError) {
       console.log("Viewer not available, trying main contract:", viewerError);
@@ -309,11 +356,18 @@ export interface UserInvestmentInfo {
 
 export async function getUserInvestmentInfo(userAddress: string): Promise<UserInvestmentInfo> {
   try {
-    // Try SpeedTrackViewer first, fallback to main contract
-    let info;
+    // Try SpeedTrackViewer first with getUserFinancials, fallback to main contract
+    let info: any;
     try {
       const viewer = await getSpeedTrackViewerReadOnly();
-      info = await viewer.getUserInvestmentInfo(userAddress);
+      const financials = await viewer.getUserFinancials(userAddress);
+      info = {
+        currentPoolIndex: 0, // Not available from getUserFinancials
+        currentPoolInvestment: BigInt(0),
+        totalInvested: financials.investedAmount ?? financials[0],
+        capitalReturned: financials.capitalReturned ?? financials[1],
+        activeInvestment: financials.activeInvestment ?? financials[3]
+      };
       console.log("Using SpeedTrackViewer for getUserInvestmentInfo");
     } catch (viewerError) {
       console.log("Viewer not available, trying main contract:", viewerError);
