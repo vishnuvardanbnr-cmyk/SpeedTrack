@@ -41,236 +41,107 @@ interface ISpeedTrack {
 contract SpeedTrackViewer {
     ISpeedTrack public speedTrack;
     
-    struct UserBaseInfo {
-        bool isRegistered;
-        bool isActivated;
-        uint256 activationLevel;
-        uint256 activationAmount;
-        address referrer;
-        bool isRootLeader;
-    }
-
-    struct UserPoolInfo {
-        bool isRootLeader;
-        bool eligibleForGlobal;
-        bool hasPersonalPool;
-        uint256 personalPoolIndex;
-        uint256 personalPoolCount;
-        uint256 personalPoolSize;
-        uint256 personalPoolFilled;
-        bool showGlobalPool;
-        uint256 globalPoolIndex;
-        uint256 globalPoolNumber;
-        uint256 globalPoolSize;
-        uint256 globalPoolFilled;
-        address assignedRootLeader;
-        uint256 assignedPoolIndex;
-        uint256 assignedPoolSize;
-        uint256 assignedPoolFilled;
-    }
-
-    struct UserInvestmentInfo {
-        uint256 currentPoolIndex;
-        uint256 currentPoolInvestment;
-        uint256 totalInvested;
-        uint256 capitalReturned;
-        uint256 activeInvestment;
-    }
-    
     constructor(address _speedTrack) {
         speedTrack = ISpeedTrack(_speedTrack);
     }
     
-    // Helper to get basic user flags
-    function _getUserFlags(address _user) internal view returns (
-        bool isRootLeader,
-        bool eligibleForGlobal,
+    // Returns: isRegistered, isActivated, activationLevel, isRootLeader
+    function getUserStatus(address _user) external view returns (
+        bool isRegistered,
         bool isActivated,
+        uint256 activationLevel,
+        bool isRootLeader
+    ) {
+        (,, uint256 level, address referrer, bool rootLeader,,,,,, bool activated,) = speedTrack.getUser(_user);
+        isRegistered = referrer != address(0) || rootLeader || _user == speedTrack.owner();
+        isActivated = activated;
+        activationLevel = level;
+        isRootLeader = rootLeader;
+    }
+    
+    // Returns: referrer, eligibleForGlobal
+    function getUserReferralInfo(address _user) external view returns (
         address referrer,
-        uint256 activationLevel
+        bool eligibleForGlobal
     ) {
-        (
-            ,, // name, email
-            activationLevel,
-            referrer,
-            isRootLeader,
-            ,,,,
-            eligibleForGlobal,
-            isActivated,
-        ) = speedTrack.getUser(_user);
+        (,,, referrer,,,,,,eligibleForGlobal,,) = speedTrack.getUser(_user);
     }
     
-    // Helper to get investment amounts
-    function _getUserAmounts(address _user) internal view returns (
+    // Returns: investedAmount, capitalReturned, activeInvestment
+    function getUserFinancials(address _user) external view returns (
         uint256 investedAmount,
-        uint256 capitalReturned
+        uint256 capitalReturned,
+        uint256 activeInvestment
     ) {
-        (
-            ,,,,,
-            investedAmount,
-            capitalReturned,
-            ,,,,
-        ) = speedTrack.getUser(_user);
+        (,,,,, investedAmount, capitalReturned,,,,,) = speedTrack.getUser(_user);
+        activeInvestment = investedAmount > capitalReturned ? investedAmount - capitalReturned : 0;
     }
     
-    function getUserBaseInfo(address _user) external view returns (UserBaseInfo memory info) {
-        (
-            bool isRootLeader,
-            bool eligibleForGlobal,
-            bool isActivated,
-            address referrer,
-            uint256 activationLevel
-        ) = _getUserFlags(_user);
-        
-        info.isRegistered = referrer != address(0) || isRootLeader || _user == speedTrack.owner();
-        info.isActivated = isActivated;
-        info.activationLevel = activationLevel;
-        
-        if (activationLevel > 0 && activationLevel <= 5) {
-            info.activationAmount = speedTrack.activationFees(activationLevel - 1) * speedTrack.DECIMALS();
-        }
-        
-        info.referrer = referrer;
-        info.isRootLeader = isRootLeader;
-        
-        return info;
-    }
-
-    function getUserCurrentPoolInfo(address _user) external view returns (UserPoolInfo memory info) {
-        (
-            bool isRootLeader,
-            bool eligibleForGlobal,
-            ,
-            ,
-        ) = _getUserFlags(_user);
-        
-        info.isRootLeader = isRootLeader;
-        info.eligibleForGlobal = eligibleForGlobal;
-        
-        uint256 globalPoolIdx = speedTrack.currentGlobalPoolIndex();
-        (uint256 globalSize, uint256 globalFilled,,,) = speedTrack.getPoolInfo(globalPoolIdx);
-        
-        info.globalPoolIndex = globalPoolIdx;
-        info.globalPoolNumber = speedTrack.currentGlobalPoolNumber();
-        info.globalPoolSize = globalSize;
-        info.globalPoolFilled = globalFilled;
-        
-        if (isRootLeader) {
-            uint256 personalPoolCount = speedTrack.getRootLeaderPoolCount(_user);
-            info.hasPersonalPool = personalPoolCount > 0;
-            info.personalPoolCount = personalPoolCount;
-            if (personalPoolCount > 0) {
-                uint256 idx = speedTrack.rootLeaderPools(_user, personalPoolCount - 1);
-                info.personalPoolIndex = idx;
-                (uint256 pSize, uint256 pFilled,,,) = speedTrack.getPoolInfo(idx);
-                info.personalPoolSize = pSize;
-                info.personalPoolFilled = pFilled;
-            }
-            info.showGlobalPool = eligibleForGlobal;
-        } else {
-            _populateAssignedPool(info, _user, globalPoolIdx, globalSize, globalFilled);
-        }
-        return info;
+    // Returns: virtualROIBalance, rewardPoints
+    function getUserBalances(address _user) external view returns (
+        uint256 virtualROIBalance,
+        uint256 rewardPoints
+    ) {
+        (,,,,,,,virtualROIBalance, rewardPoints,,,) = speedTrack.getUser(_user);
     }
     
-    function _populateAssignedPool(
-        UserPoolInfo memory info,
-        address _user,
-        uint256 globalPoolIdx,
-        uint256 globalSize,
-        uint256 globalFilled
-    ) internal view {
-        address rootLeader = speedTrack.findRootLeader(_user);
-        info.assignedRootLeader = rootLeader;
-        
-        if (rootLeader != address(0)) {
-            (bool leaderIsRoot, bool leaderEligible,,,) = _getUserFlags(rootLeader);
-            
-            if (leaderEligible) {
-                info.showGlobalPool = true;
-                info.assignedPoolIndex = globalPoolIdx;
-                info.assignedPoolSize = globalSize;
-                info.assignedPoolFilled = globalFilled;
-            } else if (leaderIsRoot) {
-                uint256 cnt = speedTrack.getRootLeaderPoolCount(rootLeader);
-                if (cnt > 0) {
-                    uint256 idx = speedTrack.rootLeaderPools(rootLeader, cnt - 1);
-                    info.assignedPoolIndex = idx;
-                    (uint256 aSize, uint256 aFilled,,,) = speedTrack.getPoolInfo(idx);
-                    info.assignedPoolSize = aSize;
-                    info.assignedPoolFilled = aFilled;
-                }
-            }
-        }
-    }
-
-    function getUserInvestmentInfo(address _user) external view returns (UserInvestmentInfo memory info) {
-        (
-            bool isRootLeader,
-            bool eligibleForGlobal,
-            ,,
-        ) = _getUserFlags(_user);
-        
-        (
-            uint256 investedAmount,
-            uint256 capitalReturned
-        ) = _getUserAmounts(_user);
-        
-        uint256 globalPoolIdx = speedTrack.currentGlobalPoolIndex();
-        
-        if (isRootLeader) {
-            if (eligibleForGlobal) {
-                info.currentPoolIndex = globalPoolIdx;
-            } else {
-                uint256 poolCount = speedTrack.getRootLeaderPoolCount(_user);
-                if (poolCount > 0) {
-                    info.currentPoolIndex = speedTrack.rootLeaderPools(_user, poolCount - 1);
-                }
-            }
-        } else {
-            info.currentPoolIndex = _findUserCurrentPool(_user, globalPoolIdx);
-        }
-        
-        info.totalInvested = investedAmount;
-        info.capitalReturned = capitalReturned;
-        info.activeInvestment = investedAmount > capitalReturned ? investedAmount - capitalReturned : 0;
-        
-        return info;
-    }
-    
-    function _findUserCurrentPool(address _user, uint256 globalPoolIdx) internal view returns (uint256) {
-        address rootLeader = speedTrack.findRootLeader(_user);
-        if (rootLeader == address(0)) return 0;
-        
-        (, bool leaderEligible,,,) = _getUserFlags(rootLeader);
-        
-        if (leaderEligible) {
-            return globalPoolIdx;
-        } else {
-            uint256 poolCount = speedTrack.getRootLeaderPoolCount(rootLeader);
-            if (poolCount > 0) {
-                return speedTrack.rootLeaderPools(rootLeader, poolCount - 1);
-            }
-        }
-        return 0;
-    }
-    
-    function getGlobalPoolStatus() external view returns (
+    // Returns: poolIndex, poolNumber, size, filled
+    function getGlobalPoolMeta() external view returns (
         uint256 poolIndex,
         uint256 poolNumber,
         uint256 size,
-        uint256 filled,
-        uint256 prevPoolIndex,
-        uint256 prevPoolNumber
+        uint256 filled
     ) {
         poolIndex = speedTrack.currentGlobalPoolIndex();
         poolNumber = speedTrack.currentGlobalPoolNumber();
         (size, filled,,,) = speedTrack.getPoolInfo(poolIndex);
-        prevPoolIndex = speedTrack.previousGlobalPoolIndex(poolIndex);
-        uint256 noPool = speedTrack.NO_POOL();
-        if (prevPoolIndex != noPool) {
-            prevPoolNumber = speedTrack.globalPoolNumber(prevPoolIndex);
+    }
+    
+    // For root leaders: poolCount, latestPoolIndex, latestPoolSize, latestPoolFilled
+    function getRootLeaderPoolMeta(address _leader) external view returns (
+        uint256 poolCount,
+        uint256 latestPoolIndex,
+        uint256 latestPoolSize,
+        uint256 latestPoolFilled
+    ) {
+        poolCount = speedTrack.getRootLeaderPoolCount(_leader);
+        if (poolCount > 0) {
+            latestPoolIndex = speedTrack.rootLeaderPools(_leader, poolCount - 1);
+            (latestPoolSize, latestPoolFilled,,,) = speedTrack.getPoolInfo(latestPoolIndex);
         }
+    }
+    
+    // For regular users: finds their assigned pool info
+    // Returns: rootLeader, isGlobalPool, poolIndex, poolSize, poolFilled
+    function getAssignedPool(address _user) external view returns (
+        address rootLeader,
+        bool isGlobalPool,
+        uint256 poolIndex,
+        uint256 poolSize,
+        uint256 poolFilled
+    ) {
+        rootLeader = speedTrack.findRootLeader(_user);
+        if (rootLeader == address(0)) return (address(0), false, 0, 0, 0);
+        
+        (,,,, bool leaderIsRoot,,,,, bool leaderEligible,,) = speedTrack.getUser(rootLeader);
+        
+        if (leaderEligible) {
+            isGlobalPool = true;
+            poolIndex = speedTrack.currentGlobalPoolIndex();
+            (poolSize, poolFilled,,,) = speedTrack.getPoolInfo(poolIndex);
+        } else if (leaderIsRoot) {
+            uint256 cnt = speedTrack.getRootLeaderPoolCount(rootLeader);
+            if (cnt > 0) {
+                poolIndex = speedTrack.rootLeaderPools(rootLeader, cnt - 1);
+                (poolSize, poolFilled,,,) = speedTrack.getPoolInfo(poolIndex);
+            }
+        }
+    }
+    
+    // Get activation fee for a level (1-5)
+    function getActivationFee(uint256 _level) external view returns (uint256) {
+        if (_level == 0 || _level > 5) return 0;
+        return speedTrack.activationFees(_level - 1) * speedTrack.DECIMALS();
     }
     
     function setSpeedTrack(address _speedTrack) external {
