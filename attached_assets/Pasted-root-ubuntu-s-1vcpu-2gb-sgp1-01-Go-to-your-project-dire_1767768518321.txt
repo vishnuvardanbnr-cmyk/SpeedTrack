@@ -1,0 +1,54 @@
+root@ubuntu-s-1vcpu-2gb-sgp1-01:~# # Go to your project directory
+cd /path/to/speedtrack
+
+# Remove old source (keep .env if you have one)
+rm -rf client server shared contracts migrations *.ts *.json package-lock.json
+
+# Download latest source
+curl -o speedtrack-source.zip "https://3d645384-398a-4b88-80f7-ecabec3aabca-00-1wtmk0524szcs.picard.replit.dev/api/download-source"
+
+# Extract
+unzip -o speedtrack-source.zip
+
+# Install dependencies
+npm install
+
+# Build
+npm run build
+
+# Restart
+pm2 restart speedtrack
+-bash: cd: /path/to/speedtrack: No such file or directory
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+100   342  100   342    0     0    366      0 --:--:-- --:--:-- --:--:--   366
+Command 'unzip' not found, but can be installed with:
+apt install unzip
+npm error code ENOENT
+npm error syscall open
+npm error path /root/package.json
+npm error errno -2
+npm error enoent Could not read package.json: Error: ENOENT: no such file or directory, open '/root/package.json'
+npm error enoent This is related to npm not being able to find a file.
+npm error enoent
+npm error A complete log of this run can be found in: /root/.npm/_logs/2026-01-07T06_48_22_316Z-debug-0.log
+npm error code ENOENT
+npm error syscall open
+npm error path /root/package.json
+npm error errno -2
+npm error enoent Could not read package.json: Error: ENOENT: no such file or directory, open '/root/package.json'
+npm error enoent This is related to npm not being able to find a file.
+npm error enoent
+npm error A complete log of this run can be found in: /root/.npm/_logs/2026-01-07T06_48_23_351Z-debug-0.log
+Command 'pm2' not found, did you mean:
+  command 'pmi' from deb powermanagement-interface (0.3.21)
+  command 'pom2' from deb libpod-pom-perl (2.01-3)
+  command 'tpm2' from deb tpm2-tools (5.2-1build1)
+  command 'pm' from deb powerman (2.3.5-1build2)
+  command 'pms' from deb pms (0.42-1build4)
+  command 'wm2' from deb wm2 (4+svn20090216-4build1)
+  command 'pmc' from deb linuxptp (3.1.1-3)
+  command 'gm2' from deb gm2 (4:11.2.0-1ubuntu1)
+  command 'pmg' from deb python3-pymatgen (2022.0.17+dfsg1-1build1)
+  command 'pmw' from deb pmw (1:4.50-1)
+Try: apt install <deb name>

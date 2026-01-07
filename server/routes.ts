@@ -18,47 +18,46 @@ export async function registerRoutes(
     res.json(greeting);
   });
 
-  // Endpoint to download full source code as zip
+  // Endpoint to download full source code as tar.gz
   app.get('/api/download-source', async (req, res) => {
     try {
       const projectRoot = process.cwd();
-      const zipPath = '/tmp/speedtrack-source.zip';
+      const tarPath = '/tmp/speedtrack-source.tar.gz';
       
-      // Create zip excluding node_modules, .git, and other unnecessary files
-      const excludePatterns = [
-        'node_modules/*',
-        '.git/*',
-        'dist/*',
-        '.cache/*',
-        '*.log',
-        '.replit',
-        'replit.nix',
-        '.config/*',
-        'attached_assets/*',
-        '/tmp/*'
-      ].map(p => `-x "${p}"`).join(' ');
-      
-      // Remove old zip if exists
-      if (fs.existsSync(zipPath)) {
-        fs.unlinkSync(zipPath);
+      // Remove old tar if exists
+      if (fs.existsSync(tarPath)) {
+        fs.unlinkSync(tarPath);
       }
       
-      // Create zip file
-      await execAsync(`cd "${projectRoot}" && zip -r "${zipPath}" . ${excludePatterns}`);
+      // Create tar.gz file excluding unnecessary files
+      const excludePatterns = [
+        '--exclude=node_modules',
+        '--exclude=.git',
+        '--exclude=dist',
+        '--exclude=.cache',
+        '--exclude=*.log',
+        '--exclude=.replit',
+        '--exclude=replit.nix',
+        '--exclude=.config',
+        '--exclude=attached_assets',
+        '--exclude=.upm'
+      ].join(' ');
       
-      // Send the zip file
-      res.setHeader('Content-Type', 'application/zip');
-      res.setHeader('Content-Disposition', 'attachment; filename=speedtrack-source.zip');
+      await execAsync(`cd "${projectRoot}" && tar ${excludePatterns} -czf "${tarPath}" .`);
       
-      const fileStream = fs.createReadStream(zipPath);
+      // Send the tar.gz file
+      res.setHeader('Content-Type', 'application/gzip');
+      res.setHeader('Content-Disposition', 'attachment; filename=speedtrack-source.tar.gz');
+      
+      const fileStream = fs.createReadStream(tarPath);
       fileStream.pipe(res);
       
       fileStream.on('end', () => {
-        // Clean up zip file after sending
-        fs.unlink(zipPath, () => {});
+        // Clean up tar file after sending
+        fs.unlink(tarPath, () => {});
       });
     } catch (error: any) {
-      console.error('Error creating source zip:', error);
+      console.error('Error creating source archive:', error);
       res.status(500).json({ error: 'Failed to create source archive', details: error.message });
     }
   });
