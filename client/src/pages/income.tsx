@@ -40,7 +40,7 @@ export default function IncomePage() {
 
       <IncomeSummary />
       <IncomeBreakdown filterType={filterType} />
-      <PoolInvestmentBreakdown />
+      {/* <PoolInvestmentBreakdown /> */}
       <RecentTransactions filterDate={filterDate} />
 
       <BottomNav />
