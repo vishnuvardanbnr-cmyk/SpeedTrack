@@ -258,8 +258,7 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
         if (users[msg.sender].referrer != address(0) || users[msg.sender].isRootLeader) revert AlreadyRegistered();
         if (bytes(_referralCode).length == 0) revert InvalidReferralCode();
 
-        string memory upperCode = _toUpper(_referralCode);
-        bool isAdminReferral = keccak256(bytes(upperCode)) == keccak256(bytes(ADMIN_REFERRAL_CODE));
+        bool isAdminReferral = keccak256(bytes(_referralCode)) == keccak256(bytes(ADMIN_REFERRAL_CODE));
 
         if (isAdminReferral) {
             if (msg.sender == owner()) revert OwnerCannotRegister();
@@ -297,7 +296,7 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
             _createPersonalPool(msg.sender);
         } else {
             // UPDATED: Check both leader codes AND user codes
-            address referrer = _resolveReferralCode(upperCode);
+            address referrer = _resolveReferralCode(_referralCode);
             if (referrer == address(0)) revert InvalidReferralCode();
             if (referrer == msg.sender) revert CannotReferSelf();
             if (!users[referrer].isActivated) revert ReferrerNotActivated();
@@ -401,10 +400,9 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
         return leaderToReferralCode[_leader];
     }
 
-    // NEW: Get address from any referral code
+    // NEW: Get address from any referral code (expects uppercase input)
     function getAddressFromReferralCode(string memory _code) external view returns (address) {
-        string memory upperCode = _toUpper(_code);
-        return _resolveReferralCode(upperCode);
+        return _resolveReferralCode(_code);
     }
 
     function _updateLevelCounts(address _directReferrer) internal {
@@ -458,19 +456,6 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
             _i /= 10;
         }
         return string(bstr);
-    }
-
-    function _toUpper(string memory str) internal pure returns (string memory) {
-        bytes memory bStr = bytes(str);
-        bytes memory bUpper = new bytes(bStr.length);
-        for (uint i = 0; i < bStr.length; i++) {
-            if ((uint8(bStr[i]) >= 97) && (uint8(bStr[i]) <= 122)) {
-                bUpper[i] = bytes1(uint8(bStr[i]) - 32);
-            } else {
-                bUpper[i] = bStr[i];
-            }
-        }
-        return string(bUpper);
     }
 
     function findRootLeader(address _user) public view returns (address) {
