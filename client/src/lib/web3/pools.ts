@@ -1,5 +1,5 @@
 import { ethers } from 'ethers';
-import { getSpeedTrackContract, getSpeedTrackReadOnly, checkUSDTAllowance, approveUSDT } from './contracts';
+import { getSpeedTrackContract, getSpeedTrackReadOnly, getSpeedTrackViewerReadOnly, checkUSDTAllowance, approveUSDT } from './contracts';
 import { USDT_DECIMALS } from './config';
 
 export interface PoolInfo {
@@ -237,8 +237,17 @@ export interface UserPoolInfo {
 
 export async function getUserCurrentPoolInfo(userAddress: string): Promise<UserPoolInfo> {
   try {
-    const speedTrack = await getSpeedTrackReadOnly();
-    const poolInfo = await speedTrack.getUserCurrentPoolInfo(userAddress);
+    // Try SpeedTrackViewer first, fallback to main contract
+    let poolInfo;
+    try {
+      const viewer = await getSpeedTrackViewerReadOnly();
+      poolInfo = await viewer.getUserCurrentPoolInfo(userAddress);
+      console.log("Using SpeedTrackViewer for getUserCurrentPoolInfo");
+    } catch (viewerError) {
+      console.log("Viewer not available, trying main contract:", viewerError);
+      const speedTrack = await getSpeedTrackReadOnly();
+      poolInfo = await speedTrack.getUserCurrentPoolInfo(userAddress);
+    }
     
     // DEBUG: Log raw contract data
     console.log("DEBUG getUserCurrentPoolInfo RAW:", {
@@ -302,8 +311,17 @@ export interface UserInvestmentInfo {
 
 export async function getUserInvestmentInfo(userAddress: string): Promise<UserInvestmentInfo> {
   try {
-    const speedTrack = await getSpeedTrackReadOnly();
-    const info = await speedTrack.getUserInvestmentInfo(userAddress);
+    // Try SpeedTrackViewer first, fallback to main contract
+    let info;
+    try {
+      const viewer = await getSpeedTrackViewerReadOnly();
+      info = await viewer.getUserInvestmentInfo(userAddress);
+      console.log("Using SpeedTrackViewer for getUserInvestmentInfo");
+    } catch (viewerError) {
+      console.log("Viewer not available, trying main contract:", viewerError);
+      const speedTrack = await getSpeedTrackReadOnly();
+      info = await speedTrack.getUserInvestmentInfo(userAddress);
+    }
     
     return {
       currentPoolIndex: Number(info.currentPoolIndex || info[0]),

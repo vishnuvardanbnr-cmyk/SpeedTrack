@@ -1,0 +1,273 @@
+[
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "_speedTrack",
+        "type": "address"
+      }
+    ],
+    "stateMutability": "nonpayable",
+    "type": "constructor"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "_user",
+        "type": "address"
+      }
+    ],
+    "name": "getUserBaseInfo",
+    "outputs": [
+      {
+        "components": [
+          {
+            "internalType": "bool",
+            "name": "isRegistered",
+            "type": "bool"
+          },
+          {
+            "internalType": "bool",
+            "name": "isActivated",
+            "type": "bool"
+          },
+          {
+            "internalType": "uint256",
+            "name": "activationLevel",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "activationAmount",
+            "type": "uint256"
+          },
+          {
+            "internalType": "address",
+            "name": "referrer",
+            "type": "address"
+          },
+          {
+            "internalType": "uint256",
+            "name": "referrerType",
+            "type": "uint256"
+          },
+          {
+            "internalType": "bool",
+            "name": "isRootLeader",
+            "type": "bool"
+          }
+        ],
+        "internalType": "struct SpeedTrackViewer.UserBaseInfo",
+        "name": "info",
+        "type": "tuple"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "_user",
+        "type": "address"
+      }
+    ],
+    "name": "getUserCurrentPoolInfo",
+    "outputs": [
+      {
+        "components": [
+          {
+            "internalType": "bool",
+            "name": "isRootLeader",
+            "type": "bool"
+          },
+          {
+            "internalType": "bool",
+            "name": "eligibleForGlobal",
+            "type": "bool"
+          },
+          {
+            "internalType": "bool",
+            "name": "hasPersonalPool",
+            "type": "bool"
+          },
+          {
+            "internalType": "uint256",
+            "name": "personalPoolIndex",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "personalPoolCount",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "personalPoolSize",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "personalPoolFilled",
+            "type": "uint256"
+          },
+          {
+            "internalType": "bool",
+            "name": "showGlobalPool",
+            "type": "bool"
+          },
+          {
+            "internalType": "uint256",
+            "name": "globalPoolIndex",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "globalPoolNumber",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "globalPoolSize",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "globalPoolFilled",
+            "type": "uint256"
+          },
+          {
+            "internalType": "address",
+            "name": "assignedRootLeader",
+            "type": "address"
+          },
+          {
+            "internalType": "uint256",
+            "name": "assignedPoolIndex",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "assignedPoolSize",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "assignedPoolFilled",
+            "type": "uint256"
+          }
+        ],
+        "internalType": "struct SpeedTrackViewer.UserPoolInfo",
+        "name": "info",
+        "type": "tuple"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "_user",
+        "type": "address"
+      }
+    ],
+    "name": "getUserInvestmentInfo",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "currentPoolIndex",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "currentPoolInvestment",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "totalInvested",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "capitalReturned",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "activeInvestment",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "getGlobalPoolStatus",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "poolIndex",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "poolNumber",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "size",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "filled",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "prevPoolIndex",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "prevPoolNumber",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "speedTrack",
+    "outputs": [
+      {
+        "internalType": "contract ISpeedTrack",
+        "name": "",
+        "type": "address"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "_speedTrack",
+        "type": "address"
+      }
+    ],
+    "name": "setSpeedTrack",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  }
+]

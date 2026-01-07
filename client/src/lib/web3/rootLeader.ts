@@ -89,13 +89,22 @@ export async function getAllRootLeaderPools(
 }
 
 /**
- * Check if user is a root leader using getUserBaseInfo
+ * Check if user is a root leader using viewer or getUser
  */
 export async function isRootLeader(userAddress: string): Promise<boolean> {
   try {
-    const contract = await getSpeedTrackReadOnly();
-    const baseInfo = await contract.getUserBaseInfo(userAddress);
-    return Boolean(baseInfo.isRootLeader);
+    // Try viewer first
+    try {
+      const { getSpeedTrackViewerReadOnly } = await import('./contracts');
+      const viewer = await getSpeedTrackViewerReadOnly();
+      const baseInfo = await viewer.getUserBaseInfo(userAddress);
+      return Boolean(baseInfo.isRootLeader);
+    } catch (viewerError) {
+      // Fallback to main contract's getUser
+      const contract = await getSpeedTrackReadOnly();
+      const userData = await contract.getUser(userAddress);
+      return Boolean(userData.isRootLeader || userData[4]);
+    }
   } catch (error) {
     console.error('Error checking root leader status:', error);
     return false;

@@ -2,6 +2,7 @@ import { ethers } from 'ethers';
 import { getSigner, getProvider, getFallbackProvider } from './wallet';
 import { CONTRACTS, USDT_DECIMALS } from './config';
 import SpeedTrackABI from '../contracts/abis/SpeedTrack.json';
+import SpeedTrackViewerABI from '../contracts/abis/SpeedTrackViewer.json';
 import STTokenABI from '../contracts/abis/STToken.json';
 import USDTABI from '../contracts/abis/USDT.json';
 
@@ -45,6 +46,24 @@ export async function getSpeedTrackReadOnly() {
     return contract;
   } catch (error: any) {
     console.error('Error creating SpeedTrack read-only contract:', error?.message || error);
+    throw error;
+  }
+}
+
+export async function getSpeedTrackViewerReadOnly() {
+  try {
+    const browserProvider = getProvider();
+    
+    if (browserProvider) {
+      console.log('Using browser provider for SpeedTrackViewer read-only operations');
+      return new ethers.Contract(CONTRACTS.SPEEDTRACK_VIEWER, SpeedTrackViewerABI, browserProvider);
+    }
+    
+    console.log('Using fallback RPC provider for SpeedTrackViewer read-only operations');
+    const fallbackProvider = getFallbackProvider();
+    return new ethers.Contract(CONTRACTS.SPEEDTRACK_VIEWER, SpeedTrackViewerABI, fallbackProvider);
+  } catch (error: any) {
+    console.error('Error creating SpeedTrackViewer read-only contract:', error?.message || error);
     throw error;
   }
 }

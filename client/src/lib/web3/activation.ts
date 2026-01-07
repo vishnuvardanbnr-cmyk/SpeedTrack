@@ -1,5 +1,5 @@
 import { ethers } from 'ethers';
-import { getSpeedTrackContract, getSpeedTrackReadOnly, checkUSDTAllowance, approveUSDT } from './contracts';
+import { getSpeedTrackContract, getSpeedTrackReadOnly, getSpeedTrackViewerReadOnly, checkUSDTAllowance, approveUSDT } from './contracts';
 
 export interface ActivationData {
   name: string;
@@ -11,21 +11,30 @@ export interface ActivationData {
 export async function checkAccountActivation(address: string): Promise<boolean> {
   try {
     console.log('📞 Checking activation status for:', address);
-    const speedTrack = await getSpeedTrackReadOnly();
     
-    // Use getUserBaseInfo which returns structured user info
+    // Try SpeedTrackViewer first, fallback to main contract's getUser
     try {
-      const baseInfo = await speedTrack.getUserBaseInfo(address);
+      const viewer = await getSpeedTrackViewerReadOnly();
+      const baseInfo = await viewer.getUserBaseInfo(address);
       const isActivated = baseInfo.isActivated;
       const activationLevel = Number(baseInfo.activationLevel);
       
-      console.log('getUserBaseInfo returned:', { isActivated, activationLevel, isRootLeader: baseInfo.isRootLeader });
+      console.log('getUserBaseInfo (viewer) returned:', { isActivated, activationLevel, isRootLeader: baseInfo.isRootLeader });
       console.log(isActivated ? '✅ User IS activated' : '❌ User is NOT activated');
       
       return isActivated;
-    } catch (baseInfoError: any) {
-      console.log('getUserBaseInfo threw error - user not activated:', baseInfoError.shortMessage || baseInfoError.message);
-      return false;
+    } catch (viewerError: any) {
+      console.log('Viewer not available, falling back to main contract:', viewerError.shortMessage || viewerError.message);
+      
+      // Fallback to main contract's getUser
+      const speedTrack = await getSpeedTrackReadOnly();
+      const userData = await speedTrack.getUser(address);
+      const isActivated = userData.isActivated || userData[10]; // isActivated field
+      
+      console.log('getUser returned isActivated:', isActivated);
+      console.log(isActivated ? '✅ User IS activated' : '❌ User is NOT activated');
+      
+      return isActivated;
     }
   } catch (error: any) {
     console.error('❌ Error checking activation:', error.message);
@@ -108,8 +117,25 @@ export async function getUserDetails(address: string) {
     console.log('📞 getUserDetails called for:', address);
     const speedTrack = await getSpeedTrackReadOnly();
     
-    // Use getUserBaseInfo and getUser for comprehensive data
-    const baseInfo = await speedTrack.getUserBaseInfo(address);
+    // Try viewer first for baseInfo, fallback to getUser
+    let baseInfo: any = null;
+    try {
+      const viewer = await getSpeedTrackViewerReadOnly();
+      baseInfo = await viewer.getUserBaseInfo(address);
+    } catch (viewerError) {
+      console.log('Viewer not available for baseInfo, using getUser fallback');
+      const userData = await speedTrack.getUser(address);
+      const referrer = userData.referrer || userData[3];
+      const isRootLeader = userData.isRootLeader || userData[4];
+      baseInfo = {
+        isRegistered: referrer !== ethers.ZeroAddress || isRootLeader,
+        isActivated: userData.isActivated || userData[10],
+        activationLevel: userData.activationLevel || userData[2],
+        referrer: referrer,
+        referrerType: 0,
+        isRootLeader: isRootLeader
+      };
+    }
     
     if (!baseInfo.isRegistered) {
       console.log('❌ User not registered');
@@ -175,13 +201,22 @@ export async function getUserDetails(address: string) {
 export async function getUserId(address: string): Promise<string> {
   try {
     console.log('📞 Getting user ID for address:', address);
-    const speedTrack = await getSpeedTrackReadOnly();
     
-    // Use getUserBaseInfo to check if registered
-    const baseInfo = await speedTrack.getUserBaseInfo(address);
-    const isRegistered = baseInfo.isRegistered;
+    // Try viewer first, fallback to getUser
+    let isRegistered = false;
+    try {
+      const viewer = await getSpeedTrackViewerReadOnly();
+      const baseInfo = await viewer.getUserBaseInfo(address);
+      isRegistered = baseInfo.isRegistered;
+    } catch (viewerError) {
+      const speedTrack = await getSpeedTrackReadOnly();
+      const userData = await speedTrack.getUser(address);
+      const referrer = userData.referrer || userData[3];
+      const isRootLeader = userData.isRootLeader || userData[4];
+      isRegistered = referrer !== ethers.ZeroAddress || isRootLeader;
+    }
     
-    console.log('✅ getUserBaseInfo - isRegistered:', isRegistered);
+    console.log('✅ isRegistered:', isRegistered);
     return isRegistered ? '1' : '0';
   } catch (error: any) {
     console.error('❌ Error in getUserId:', error);
@@ -216,26 +251,31 @@ export async function getActivationFee(levelIndex: number): Promise<string> {
 export async function isUserRegistered(address: string): Promise<boolean> {
   try {
     console.log('📞 Checking if user is registered:', address);
-    const speedTrack = await getSpeedTrackReadOnly();
     
-    // Use getUserBaseInfo which returns structured user info
+    // Try viewer first, fallback to getUser
+    let isRegistered = false;
     try {
-      const baseInfo = await speedTrack.getUserBaseInfo(address);
-      const isRegistered = baseInfo.isRegistered;
-      
-      console.log('getUserBaseInfo returned:', { isRegistered, isRootLeader: baseInfo.isRootLeader });
-      
-      if (isRegistered) {
-        console.log('✅ User IS registered');
-        return true;
-      }
-      
-      console.log('❌ User is NOT registered');
-      return false;
-    } catch (baseInfoError: any) {
-      console.log('getUserBaseInfo threw error:', baseInfoError.shortMessage || baseInfoError.message);
-      return false;
+      const viewer = await getSpeedTrackViewerReadOnly();
+      const baseInfo = await viewer.getUserBaseInfo(address);
+      isRegistered = baseInfo.isRegistered;
+      console.log('getUserBaseInfo (viewer) returned:', { isRegistered, isRootLeader: baseInfo.isRootLeader });
+    } catch (viewerError: any) {
+      console.log('Viewer not available, falling back to getUser:', viewerError.shortMessage || viewerError.message);
+      const speedTrack = await getSpeedTrackReadOnly();
+      const userData = await speedTrack.getUser(address);
+      const referrer = userData.referrer || userData[3];
+      const isRootLeader = userData.isRootLeader || userData[4];
+      isRegistered = referrer !== ethers.ZeroAddress || isRootLeader;
+      console.log('getUser returned:', { referrer, isRootLeader, isRegistered });
     }
+    
+    if (isRegistered) {
+      console.log('✅ User IS registered');
+      return true;
+    }
+    
+    console.log('❌ User is NOT registered');
+    return false;
   } catch (error: any) {
     console.error('❌ Error checking registration:', error.message);
     
