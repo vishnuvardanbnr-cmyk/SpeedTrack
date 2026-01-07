@@ -168,6 +168,9 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
     uint256 private _randomNonce;  // For random number generation
     mapping(uint256 => bool) public usedReferralCodes;  // Track used codes to prevent duplicates
     mapping(address => uint256) public rootLeaderPoolCount;
+    
+    // Per-pool investment tracking (user => poolIndex => amount invested in that pool)
+    mapping(address => mapping(uint256 => uint256)) public userPoolInvestment;
 
     event SponsorRegistered(address indexed user, address indexed referrer, ReferralType refType, string referralCode);
     event Activated(address indexed user, uint256 level);
@@ -629,8 +632,9 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
         if (!users[msg.sender].isActivated || !users[msg.sender].profileCompleted) revert ActivateAndCompleteProfile();
         if (users[msg.sender].activationLevel == 0) revert NotActivated();
         
+        // Per-pool investment limit based on activation level
         uint256 maxInvest = maxInvestments[users[msg.sender].activationLevel - 1] * DECIMALS;
-        if (users[msg.sender].investedAmount + _amount > maxInvest) revert ExceedsMaxInvestment();
+        if (userPoolInvestment[msg.sender][_poolIndex] + _amount > maxInvest) revert ExceedsMaxInvestment();
         
         Pool storage pool = pools[_poolIndex];
         if (!pool.isGlobal) {
@@ -749,6 +753,7 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
         pool.currentFilled += _amount;
         
         users[msg.sender].investedAmount += _amount;
+        userPoolInvestment[msg.sender][_poolIndex] += _amount;  // Track per-pool investment for limit
         if (users[msg.sender].lastROIDistributed == 0) {
             users[msg.sender].lastROIDistributed = block.timestamp / 1 days;
         }
