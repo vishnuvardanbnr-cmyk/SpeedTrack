@@ -23,14 +23,17 @@ export async function registerUser(data: RegistrationData): Promise<ethers.Contr
   
   // Step 3: Prepare parameters - new contract uses register(referralCode, name, email)
   console.log('Step 3: Preparing parameters...');
-  console.log('  - Referral Code:', data.referralCode);
+  
+  // Convert referral code to uppercase (contract expects uppercase)
+  const referralCodeUpper = data.referralCode.toUpperCase();
+  console.log('  - Referral Code (uppercase):', referralCodeUpper);
   
   // New contract: register(string _referralCode, string _name, string _email)
   const name = '';  // Name can be set later via completeProfile
   const email = ''; // Email can be set later via completeProfile
   
   console.log('✓ Final parameters:');
-  console.log('    - _referralCode:', data.referralCode);
+  console.log('    - _referralCode:', referralCodeUpper);
   console.log('    - _name:', name);
   console.log('    - _email:', email);
 
@@ -43,7 +46,7 @@ export async function registerUser(data: RegistrationData): Promise<ethers.Contr
     console.log('  Function: register(string _referralCode, string _name, string _email)');
     
     const tx = await speedTrack.register(
-      data.referralCode,
+      referralCodeUpper,
       name,
       email
     );
@@ -79,12 +82,15 @@ export async function isUserRegistered(address: string): Promise<boolean> {
     console.log('Checking registration for address:', address);
     const speedTrack = await getSpeedTrackReadOnly();
     
-    // Use getUserBaseInfo which returns structured user info
+    // Use getUser to check registration - user is registered if they have a referrer or are a root leader
     try {
-      const baseInfo = await speedTrack.getUserBaseInfo(address);
-      const isRegistered = baseInfo.isRegistered;
+      const userData = await speedTrack.getUser(address);
+      const referrer = userData.referrer || userData[3]; // referrer field
+      const isRootLeader = userData.isRootLeader || userData[4]; // isRootLeader field
       
-      console.log('getUserBaseInfo returned:', { isRegistered, isRootLeader: baseInfo.isRootLeader });
+      const isRegistered = referrer !== '0x0000000000000000000000000000000000000000' || isRootLeader;
+      
+      console.log('getUser returned:', { referrer, isRootLeader, isRegistered });
       
       if (isRegistered) {
         console.log('✅ User IS registered');
@@ -93,8 +99,8 @@ export async function isUserRegistered(address: string): Promise<boolean> {
       
       console.log('❌ User is NOT registered');
       return false;
-    } catch (baseInfoError: any) {
-      console.log('getUserBaseInfo threw error:', baseInfoError.shortMessage || baseInfoError.message);
+    } catch (userError: any) {
+      console.log('getUser threw error:', userError.shortMessage || userError.message);
       return false;
     }
   } catch (error) {
