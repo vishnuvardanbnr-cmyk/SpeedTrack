@@ -1173,6 +1173,12 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
         emit PoolOpened(newIdx, newSize, false, _leader);
     }
 
+    function isDownlineOrSelf(address _rootLeader, address _user) public view returns (bool) {
+        if (_user == _rootLeader) return true;
+        address userRootLeader = findRootLeader(_user);
+        return userRootLeader == _rootLeader;
+    }
+
     function isEligibleForGlobal(address _user) public view returns (bool) {
         if (users[_user].eligibleForGlobal) return true;
         address rootLeader = findRootLeader(_user);
