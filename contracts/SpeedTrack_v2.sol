@@ -622,25 +622,49 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
     }
 
     function invest(uint256 _poolIndex, uint256 _amount) external nonReentrant {
-        _validateInvestment(_poolIndex, _amount);
-        _processInvestment(_poolIndex, _amount);
+        // Calculate actual investable amount (capped to available limits)
+        uint256 actualAmount = _calculateInvestableAmount(_poolIndex, _amount);
+        if (actualAmount == 0) revert AmountZero();
+        
+        _validateInvestmentAccess(_poolIndex);
+        _processInvestment(_poolIndex, actualAmount);
     }
     
-    function _validateInvestment(uint256 _poolIndex, uint256 _amount) internal view {
+    function _calculateInvestableAmount(uint256 _poolIndex, uint256 _amount) internal view returns (uint256) {
         if (_poolIndex >= pools.length) revert InvalidPool();
-        if (_amount == 0) revert AmountZero();
+        if (_amount == 0) return 0;
         if (!users[msg.sender].isActivated || !users[msg.sender].profileCompleted) revert ActivateAndCompleteProfile();
         if (users[msg.sender].activationLevel == 0) revert NotActivated();
         
-        // Per-pool investment limit based on activation level
-        uint256 maxInvest = maxInvestments[users[msg.sender].activationLevel - 1] * DECIMALS;
-        if (userPoolInvestment[msg.sender][_poolIndex] + _amount > maxInvest) revert ExceedsMaxInvestment();
-        
         Pool storage pool = pools[_poolIndex];
+        uint256 availableAmount = _amount;
         
-        // Each user can only invest up to 20% of the pool size
-        uint256 maxPoolShare = (pool.size * 2000) / 10000;  // 20% of pool size
-        if (userPoolInvestment[msg.sender][_poolIndex] + _amount > maxPoolShare) revert ExceedsMaxInvestment();
+        // Cap 1: Available space in pool
+        if (pool.currentFilled < pool.size) {
+            uint256 poolSpace = pool.size - pool.currentFilled;
+            if (availableAmount > poolSpace) availableAmount = poolSpace;
+        } else {
+            return 0; // Pool is full
+        }
+        
+        // Cap 2: Per-pool investment limit based on activation level
+        uint256 maxInvest = maxInvestments[users[msg.sender].activationLevel - 1] * DECIMALS;
+        uint256 userCurrentInPool = userPoolInvestment[msg.sender][_poolIndex];
+        if (userCurrentInPool >= maxInvest) return 0;
+        uint256 levelLimit = maxInvest - userCurrentInPool;
+        if (availableAmount > levelLimit) availableAmount = levelLimit;
+        
+        // Cap 3: 20% pool share limit
+        uint256 maxPoolShare = (pool.size * 2000) / 10000;
+        if (userCurrentInPool >= maxPoolShare) return 0;
+        uint256 shareLimit = maxPoolShare - userCurrentInPool;
+        if (availableAmount > shareLimit) availableAmount = shareLimit;
+        
+        return availableAmount;
+    }
+    
+    function _validateInvestmentAccess(uint256 _poolIndex) internal view {
+        Pool storage pool = pools[_poolIndex];
         if (!pool.isGlobal) {
             if (!isDownlineOrSelf(pool.owner, msg.sender)) revert NotInTeam();
             if (users[msg.sender].isRootLeader && pool.owner == msg.sender) {
@@ -1200,6 +1224,33 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
         User storage user = users[_user];
         if (user.capitalReturned >= user.investedAmount) return 0;
         return user.investedAmount - user.capitalReturned;
+    }
+
+    function getMaxInvestableAmount(address _user, uint256 _poolIndex) external view returns (uint256) {
+        if (_poolIndex >= pools.length) return 0;
+        User storage user = users[_user];
+        if (!user.isActivated || !user.profileCompleted || user.activationLevel == 0) return 0;
+        
+        Pool storage pool = pools[_poolIndex];
+        
+        // Check pool space
+        if (pool.currentFilled >= pool.size) return 0;
+        uint256 availableAmount = pool.size - pool.currentFilled;
+        
+        // Check activation level limit
+        uint256 maxInvest = maxInvestments[user.activationLevel - 1] * DECIMALS;
+        uint256 userCurrentInPool = userPoolInvestment[_user][_poolIndex];
+        if (userCurrentInPool >= maxInvest) return 0;
+        uint256 levelLimit = maxInvest - userCurrentInPool;
+        if (availableAmount > levelLimit) availableAmount = levelLimit;
+        
+        // Check 20% pool share limit
+        uint256 maxPoolShare = (pool.size * 2000) / 10000;
+        if (userCurrentInPool >= maxPoolShare) return 0;
+        uint256 shareLimit = maxPoolShare - userCurrentInPool;
+        if (availableAmount > shareLimit) availableAmount = shareLimit;
+        
+        return availableAmount;
     }
 
     function getPoolInfo(uint256 _poolIndex) external view returns (
