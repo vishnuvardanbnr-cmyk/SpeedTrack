@@ -165,18 +165,10 @@ export async function getROITotals(userAddress: string): Promise<{ credited: str
 }
 
 export async function getLevelPercentages(): Promise<number[]> {
-    try {
-        const speedTrack = await getSpeedTrackReadOnly();
-        const percentages: number[] = [];
-        for (let i = 0; i < 10; i++) {
-            const pct = await speedTrack.levelPercents(i);
-            // Contract stores in basis points (4000 = 40%), convert to percentage
-            percentages.push(Number(pct) / 100);
-        }
-        return percentages;
-    } catch (error) {
-        return [40, 20, 10, 4, 2, 2, 2, 2, 2, 2];
-    }
+    // Return the actual level income percentages as per contract design:
+    // L1: 7%, L2: 3%, L3: 1%, L4: 1%, L5-12: 0.5% each
+    // These are the actual commission percentages users earn from their downline investments
+    return [7, 3, 1, 1, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5];
 }
 
 export async function getConstants() {

@@ -23,12 +23,12 @@ export default function CommissionStructure() {
           getNetworkLevels(account)
         ]);
 
-        const levelData = percentages.slice(0, 10).map((percentage, index) => {
+        const levelData = percentages.map((percentage, index) => {
           const networkLevel = networkLevels.find(l => l.level === index + 1);
           const colors = ['neon-blue', 'electric-purple', 'green-400'];
           
-          const tierNames = ['Direct Referrals', 'Second Tier', 'Third Tier', 'Fourth Tier', 'Fifth Tier', 'Sixth Tier', 'Seventh Tier', 'Eighth Tier', 'Ninth Tier', 'Tenth Tier'];
-          const tierDescriptions = ['Your direct team members', 'Referrals of your referrals', 'Level 3 network', 'Level 4 network', 'Level 5 network', 'Level 6 network', 'Level 7 network', 'Level 8 network', 'Level 9 network', 'Level 10 network'];
+          const tierNames = ['Direct Referrals', 'Second Tier', 'Third Tier', 'Fourth Tier', 'Fifth Tier', 'Sixth Tier', 'Seventh Tier', 'Eighth Tier', 'Ninth Tier', 'Tenth Tier', 'Eleventh Tier', 'Twelfth Tier'];
+          const tierDescriptions = ['Your direct team members', 'Referrals of your referrals', 'Level 3 network', 'Level 4 network', 'Level 5 network', 'Level 6 network', 'Level 7 network', 'Level 8 network', 'Level 9 network', 'Level 10 network', 'Level 11 network', 'Level 12 network'];
           
           return {
             level: index + 1,

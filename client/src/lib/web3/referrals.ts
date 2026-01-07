@@ -94,25 +94,32 @@ export async function getNetworkLevels(userAddress: string): Promise<NetworkLeve
   
   try {
     const speedTrack = await getSpeedTrackReadOnly();
-    
-    // Get direct referral count using contract function
-    const directCount = await speedTrack.getDirectReferralCount(userAddress).catch(() => BigInt(0));
-    const level1Count = Number(directCount);
-    
-    // Get level income from user data
-    const userData = await speedTrack.getUser(userAddress).catch(() => null);
-    const levelIncome = userData?.totalLevelIncome || BigInt(0);
-    const formattedIncome = levelIncome ? ethers.formatUnits(levelIncome, USDT_DECIMALS) : '0';
-    
     const levels: NetworkLevel[] = [];
     
-    // Only add level 1 if there are referrals
-    if (level1Count > 0 || parseFloat(formattedIncome) > 0) {
-      levels.push({
-        level: 1,
-        users: level1Count,
-        earned: formattedIncome // Show total income for level 1
-      });
+    // Fetch all 12 levels of team counts and income
+    for (let i = 0; i < 12; i++) {
+      try {
+        // Get level team count from contract: levelTeamCount[user][level]
+        const teamCount = await speedTrack.levelTeamCount(userAddress, i).catch(() => BigInt(0));
+        const count = Number(teamCount);
+        
+        // Get level income for this level
+        const levelIncomeValue = await speedTrack.levelIncome(userAddress, i).catch(() => BigInt(0));
+        const formattedIncome = levelIncomeValue ? ethers.formatUnits(levelIncomeValue, USDT_DECIMALS) : '0';
+        
+        levels.push({
+          level: i + 1,
+          users: count,
+          earned: formattedIncome
+        });
+      } catch (e) {
+        // Add empty level on error
+        levels.push({
+          level: i + 1,
+          users: 0,
+          earned: '0'
+        });
+      }
     }
     
     // Cache result
@@ -121,7 +128,12 @@ export async function getNetworkLevels(userAddress: string): Promise<NetworkLeve
     return levels;
   } catch (error) {
     console.error('Error fetching network levels:', error);
-    return [];
+    // Return empty array for all 12 levels
+    return Array.from({ length: 12 }, (_, i) => ({
+      level: i + 1,
+      users: 0,
+      earned: '0'
+    }));
   }
 }
 
