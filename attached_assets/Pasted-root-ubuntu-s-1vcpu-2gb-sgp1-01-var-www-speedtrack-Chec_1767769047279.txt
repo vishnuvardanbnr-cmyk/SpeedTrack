@@ -1,0 +1,35 @@
+root@ubuntu-s-1vcpu-2gb-sgp1-01:/var/www/speedtrack# # Check if PM2 app is running
+pm2 status
+
+# Check if Nginx is running
+systemctl status nginx
+
+# Check what's listening on port 80 and 5000
+ss -tlnp | grep -E ':80|:5000'
+
+# Check if firewall is blocking port 80
+ufw status
+┌────┬────────────────────┬──────────┬──────┬───────────┬──────────┬──────────┐
+│ id │ name               │ mode     │ ↺    │ status    │ cpu      │ memory   │
+├────┼────────────────────┼──────────┼──────┼───────────┼──────────┼──────────┤
+│ 0  │ speedtrack         │ fork     │ 1    │ online    │ 0%       │ 55.3mb   │
+└────┴────────────────────┴──────────┴──────┴───────────┴──────────┴──────────┘
+● nginx.service - A high performance web server and a reverse proxy server
+     Loaded: loaded (/lib/systemd/system/nginx.service; enabled; vendor preset: enabled)
+     Active: active (running) since Wed 2026-01-07 06:55:12 UTC; 1min 53s ago
+       Docs: man:nginx(8)
+    Process: 516369 ExecStartPre=/usr/sbin/nginx -t -q -g daemon on; master_process on; (code=exited, status=0/S>
+    Process: 516370 ExecStart=/usr/sbin/nginx -g daemon on; master_process on; (code=exited, status=0/SUCCESS)
+   Main PID: 516371 (nginx)
+      Tasks: 2 (limit: 2310)
+     Memory: 3.8M
+        CPU: 83ms
+     CGroup: /system.slice/nginx.service
+             ├─516371 "nginx: master process /usr/sbin/nginx -g daemon on; master_process on;"
+             └─516384 "nginx: worker process" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" >
+
+Jan 07 06:55:12 ubuntu-s-1vcpu-2gb-sgp1-01 systemd[1]: nginx.service: Deactivated successfully.
+Jan 07 06:55:12 ubuntu-s-1vcpu-2gb-sgp1-01 systemd[1]: Stopped A high performance web server and a reverse proxy>
+Jan 07 06:55:12 ubuntu-s-1vcpu-2gb-sgp1-01 systemd[1]: Starting A high performance web server and a reverse prox>
+Jan 07 06:55:12 ubuntu-s-1vcpu-2gb-sgp1-01 systemd[1]: Started A high performance web server and a reverse proxy>
+lines 1-18/18 (END)
