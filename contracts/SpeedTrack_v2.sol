@@ -637,6 +637,10 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
         if (userPoolInvestment[msg.sender][_poolIndex] + _amount > maxInvest) revert ExceedsMaxInvestment();
         
         Pool storage pool = pools[_poolIndex];
+        
+        // Each user can only invest up to 20% of the pool size
+        uint256 maxPoolShare = (pool.size * 2000) / 10000;  // 20% of pool size
+        if (userPoolInvestment[msg.sender][_poolIndex] + _amount > maxPoolShare) revert ExceedsMaxInvestment();
         if (!pool.isGlobal) {
             if (!isDownlineOrSelf(pool.owner, msg.sender)) revert NotInTeam();
             if (users[msg.sender].isRootLeader && pool.owner == msg.sender) {
