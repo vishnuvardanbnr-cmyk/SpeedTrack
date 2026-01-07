@@ -11,79 +11,6 @@
     "type": "constructor"
   },
   {
-    "inputs": [
-      {
-        "internalType": "address",
-        "name": "_user",
-        "type": "address"
-      }
-    ],
-    "name": "getUserStatus",
-    "outputs": [
-      {
-        "internalType": "bool",
-        "name": "isRegistered",
-        "type": "bool"
-      },
-      {
-        "internalType": "bool",
-        "name": "isActivated",
-        "type": "bool"
-      },
-      {
-        "internalType": "uint256",
-        "name": "activationLevel",
-        "type": "uint256"
-      },
-      {
-        "internalType": "bool",
-        "name": "isRootLeader",
-        "type": "bool"
-      },
-      {
-        "internalType": "bool",
-        "name": "eligibleForGlobal",
-        "type": "bool"
-      }
-    ],
-    "stateMutability": "view",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "address",
-        "name": "_user",
-        "type": "address"
-      }
-    ],
-    "name": "getUserFinancials",
-    "outputs": [
-      {
-        "internalType": "uint256",
-        "name": "investedAmount",
-        "type": "uint256"
-      },
-      {
-        "internalType": "uint256",
-        "name": "capitalReturned",
-        "type": "uint256"
-      },
-      {
-        "internalType": "uint256",
-        "name": "virtualROIBalance",
-        "type": "uint256"
-      },
-      {
-        "internalType": "uint256",
-        "name": "activeInvestment",
-        "type": "uint256"
-      }
-    ],
-    "stateMutability": "view",
-    "type": "function"
-  },
-  {
     "inputs": [],
     "name": "getGlobalPoolMeta",
     "outputs": [
@@ -140,45 +67,6 @@
         "internalType": "uint256",
         "name": "latestPoolFilled",
         "type": "uint256"
-      }
-    ],
-    "stateMutability": "view",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "address",
-        "name": "_user",
-        "type": "address"
-      }
-    ],
-    "name": "getAssignedPool",
-    "outputs": [
-      {
-        "internalType": "address",
-        "name": "rootLeader",
-        "type": "address"
-      },
-      {
-        "internalType": "uint256",
-        "name": "poolIndex",
-        "type": "uint256"
-      },
-      {
-        "internalType": "uint256",
-        "name": "poolSize",
-        "type": "uint256"
-      },
-      {
-        "internalType": "uint256",
-        "name": "poolFilled",
-        "type": "uint256"
-      },
-      {
-        "internalType": "bool",
-        "name": "isGlobalPool",
-        "type": "bool"
       }
     ],
     "stateMutability": "view",
