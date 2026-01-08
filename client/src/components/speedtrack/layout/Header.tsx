@@ -17,7 +17,7 @@ export default function Header() {
             <img 
               src="/favicon.png" 
               alt="SpeedTrack" 
-              className="w-8 h-8 rounded-lg shadow-md shadow-neon-blue/20"
+              className="w-10 h-10 rounded-lg object-contain"
             />
             <div>
               <h1 className="text-sm md:text-base font-orbitron font-bold text-neon-blue leading-tight">SpeedTrack</h1>
