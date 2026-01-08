@@ -43,22 +43,36 @@ export default function Home() {
     const refCode = urlParams.get('ref');
     const refAddress = urlParams.get('address');
     
+    // Check if there's already a pending code (from /ref/ redirect)
+    const existingPendingCode = localStorage.getItem('pendingReferralCode');
+    
     console.log('🔗 URL Analysis:');
     console.log('  - Full URL:', window.location.href);
     console.log('  - Search params:', window.location.search);
-    console.log('  - ref param:', refCode);
+    console.log('  - ref param from URL:', refCode);
+    console.log('  - existing pendingReferralCode:', existingPendingCode);
     
-    // ALWAYS clear old referral codes on page load to prevent stale data
-    localStorage.removeItem('speedtrack_referral_code');
-    localStorage.removeItem('pendingReferralCode');
+    // Only clear if we have a new ref from URL (not if coming from /ref/ redirect)
+    if (refCode) {
+      localStorage.removeItem('speedtrack_referral_code');
+      localStorage.removeItem('pendingReferralCode');
+    }
+    
+    // Use URL param first, then fall back to existing localStorage value
+    const finalRefCode = refCode || existingPendingCode;
     
     if (refCode) {
       console.log('✅ Referral code detected in URL:', refCode);
       localStorage.setItem('pendingReferralCode', refCode);
       setReferralCodeFromUrl(refCode);
-      
+    } else if (existingPendingCode) {
+      console.log('✅ Using existing referral code from /ref/ redirect:', existingPendingCode);
+      setReferralCodeFromUrl(existingPendingCode);
+    }
+    
+    if (finalRefCode) {
       // Auto-open registration modal
-      console.log('📝 Auto-opening registration modal with referral:', refCode);
+      console.log('📝 Auto-opening registration modal with referral:', finalRefCode);
       setShowRegisterModal(true);
     }
     

@@ -7,11 +7,13 @@ export default function RefRedirect() {
 
   useEffect(() => {
     if (params.code) {
-      localStorage.setItem("speedtrack_referral_code", params.code);
-      console.log("Referral code saved:", params.code);
+      // Use pendingReferralCode - this is what home.tsx reads
+      localStorage.setItem("pendingReferralCode", params.code);
+      console.log("✅ Referral code saved from /ref/ path:", params.code);
     }
-    setLocation("/");
-  }, [params.code, setLocation]);
+    // Redirect to home with query param as backup
+    window.location.href = `/?ref=${params.code}`;
+  }, [params.code]);
 
   return (
     <div className="min-h-screen flex items-center justify-center">
