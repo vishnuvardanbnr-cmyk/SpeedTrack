@@ -1,0 +1,62 @@
+⚡ Done in 266ms
+total 900
+drwxr-xr-x  3 root root   4096 Jan  8 12:15 .
+drwxr-xr-x 10 1000 1000   4096 Jan  8 12:15 ..
+-rw-r--r--  1 root root 908638 Jan  8 12:15 index.cjs
+drwxr-xr-x  3 root root   4096 Jan  8 12:15 public
+Use --update-env to update environment variables
+[PM2] Applying action restartProcessId on app [speedtrack](ids: [ 0 ])
+[PM2] [speedtrack](0) ✓
+┌────┬────────────────────┬──────────┬──────┬───────────┬──────────┬──────────┐
+│ id │ name               │ mode     │ ↺    │ status    │ cpu      │ memory   │
+├────┼────────────────────┼──────────┼──────┼───────────┼──────────┼──────────┤
+│ 0  │ speedtrack         │ fork     │ 19   │ online    │ 0%       │ 10.7mb   │
+└────┴────────────────────┴──────────┴──────┴───────────┴──────────┴──────────┘
+[TAILING] Tailing last 20 lines for [speedtrack] process (change the value with --lines option)
+/root/.pm2/logs/speedtrack-out.log last 20 lines:
+0|speedtra | 
+0|speedtra | > rest-express@1.0.0 start
+0|speedtra | > NODE_ENV=production node dist/index.cjs
+0|speedtra | 
+0|speedtra | 
+0|speedtra | > rest-express@1.0.0 start
+0|speedtra | > NODE_ENV=production node dist/index.cjs
+0|speedtra | 
+0|speedtra | 
+0|speedtra | > rest-express@1.0.0 start
+0|speedtra | > NODE_ENV=production node dist/index.cjs
+0|speedtra | 
+0|speedtra | 
+0|speedtra | > rest-express@1.0.0 start
+0|speedtra | > NODE_ENV=production node dist/index.cjs
+0|speedtra | 
+0|speedtra | 
+0|speedtra | > rest-express@1.0.0 start
+0|speedtra | > NODE_ENV=production node dist/index.cjs
+0|speedtra | 
+
+/root/.pm2/logs/speedtrack-error.log last 20 lines:
+0|speedtra |     at node:internal/main/run_main_module:28:49 {
+0|speedtra |   code: 'MODULE_NOT_FOUND',
+0|speedtra |   requireStack: []
+0|speedtra | }
+0|speedtra | 
+0|speedtra | Node.js v20.19.6
+0|speedtra | node:internal/modules/cjs/loader:1210
+0|speedtra |   throw err;
+0|speedtra |   ^
+0|speedtra | 
+0|speedtra | Error: Cannot find module '/var/www/speedtrack/dist/index.cjs'
+0|speedtra |     at Module._resolveFilename (node:internal/modules/cjs/loader:1207:15)
+0|speedtra |     at Module._load (node:internal/modules/cjs/loader:1038:27)
+0|speedtra |     at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:164:12)
+0|speedtra |     at node:internal/main/run_main_module:28:49 {
+0|speedtra |   code: 'MODULE_NOT_FOUND',
+0|speedtra |   requireStack: []
+0|speedtra | }
+0|speedtra | 
+0|speedtra | Node.js v20.19.6
+
+0|speedtrack  | > rest-express@1.0.0 start
+0|speedtrack  | > NODE_ENV=production node dist/index.cjs
+0|speedtrack  | 12:15:22 PM [express] serving on port 5000
