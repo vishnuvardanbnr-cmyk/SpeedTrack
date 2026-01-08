@@ -12,12 +12,22 @@ function useSearchParams() {
   return new URLSearchParams(window.location.search);
 }
 
+// Get referral code from URL immediately (before component renders)
+function getRefCodeFromUrl(): string | null {
+  if (typeof window === 'undefined') return null;
+  const params = new URLSearchParams(window.location.search);
+  return params.get('ref');
+}
+
 export default function Home() {
   const searchParams = useSearchParams();
   const [, setLocation] = useLocation();
   const { account, isConnected } = useWeb3();
-  const [showRegisterModal, setShowRegisterModal] = useState(false);
-  const [referralCodeFromUrl, setReferralCodeFromUrl] = useState<string | null>(null);
+  
+  // Initialize referral code from URL immediately
+  const initialRefCode = getRefCodeFromUrl();
+  const [showRegisterModal, setShowRegisterModal] = useState(!!initialRefCode);
+  const [referralCodeFromUrl, setReferralCodeFromUrl] = useState<string | null>(initialRefCode);
   const [isCheckingStatus, setIsCheckingStatus] = useState(false);
   const [userStatus, setUserStatus] = useState<{
     isRegistered: boolean;
