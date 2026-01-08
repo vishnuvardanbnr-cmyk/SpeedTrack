@@ -23,6 +23,8 @@ export default function FundsPage() {
   const [withdrawFee, setWithdrawFee] = useState("0");
   const [withdrawNet, setWithdrawNet] = useState("0");
   const [isProcessing, setIsProcessing] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const ITEMS_PER_PAGE = 10;
 
   const fetchBalances = async () => {
     if (!account || !isConnected) return;
@@ -264,33 +266,101 @@ export default function FundsPage() {
 
       <section className="px-4 mb-6">
         <h3 className="text-lg font-orbitron font-bold text-white mb-4">Recent Activity</h3>
-        <div className="space-y-3">
-          {transactions.length === 0 ? (
-            <div className="bg-gray-900/50 rounded-xl p-6 text-center border border-gray-800">
-              <i className="fas fa-history text-3xl text-gray-600 mb-2"></i>
-              <p className="text-gray-400 text-sm">No wallet transactions yet</p>
-            </div>
-          ) : (
-            transactions.slice(0, 10).map((tx, index) => (
-              <div key={index} className="bg-gray-900/50 rounded-xl p-4 border border-gray-800 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className={`w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center ${getTransactionColor(tx.type)}`}>
-                    <i className={`fas ${getTransactionIcon(tx.type)}`}></i>
+        {(() => {
+          const walletTxs = transactions.filter(tx => tx.type === 'deposit' || tx.type === 'withdraw');
+          const totalPages = Math.ceil(walletTxs.length / ITEMS_PER_PAGE);
+          const startIdx = (currentPage - 1) * ITEMS_PER_PAGE;
+          const paginatedTxs = walletTxs.slice(startIdx, startIdx + ITEMS_PER_PAGE);
+          
+          return (
+            <>
+              <div className="space-y-3">
+                {walletTxs.length === 0 ? (
+                  <div className="bg-gray-900/50 rounded-xl p-6 text-center border border-gray-800">
+                    <i className="fas fa-history text-3xl text-gray-600 mb-2"></i>
+                    <p className="text-gray-400 text-sm">No deposits or withdrawals yet</p>
                   </div>
-                  <div>
-                    <p className="text-sm font-medium text-white">{getTransactionLabel(tx.type)}</p>
-                    <p className="text-xs text-gray-500">{formatDate(tx.timestamp)}</p>
-                  </div>
-                </div>
-                <div className="text-right">
-                  <p className={`text-sm font-bold ${tx.type === 'withdraw' ? 'text-red-400' : 'text-green-400'}`}>
-                    {tx.type === 'withdraw' ? '-' : '+'}${parseFloat(tx.amount).toFixed(2)}
-                  </p>
-                </div>
+                ) : (
+                  paginatedTxs.map((tx, index) => (
+                    <div key={startIdx + index} className="bg-gray-900/50 rounded-xl p-4 border border-gray-800 flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className={`w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center ${getTransactionColor(tx.type)}`}>
+                          <i className={`fas ${getTransactionIcon(tx.type)}`}></i>
+                        </div>
+                        <div>
+                          <p className="text-sm font-medium text-white">{getTransactionLabel(tx.type)}</p>
+                          <p className="text-xs text-gray-500">{formatDate(tx.timestamp)}</p>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <p className={`text-sm font-bold ${tx.type === 'withdraw' ? 'text-red-400' : 'text-green-400'}`}>
+                          {tx.type === 'withdraw' ? '-' : '+'}${parseFloat(tx.amount).toFixed(2)}
+                        </p>
+                      </div>
+                    </div>
+                  ))
+                )}
               </div>
-            ))
-          )}
-        </div>
+              
+              {totalPages > 1 && (
+                <div className="flex items-center justify-center gap-2 mt-4">
+                  <button
+                    onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                    disabled={currentPage === 1}
+                    className="w-9 h-9 rounded-lg bg-gray-800 flex items-center justify-center text-gray-400 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-700"
+                    data-testid="button-prev-page"
+                  >
+                    <i className="fas fa-chevron-left text-sm"></i>
+                  </button>
+                  
+                  <div className="flex items-center gap-1">
+                    {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+                      let pageNum;
+                      if (totalPages <= 5) {
+                        pageNum = i + 1;
+                      } else if (currentPage <= 3) {
+                        pageNum = i + 1;
+                      } else if (currentPage >= totalPages - 2) {
+                        pageNum = totalPages - 4 + i;
+                      } else {
+                        pageNum = currentPage - 2 + i;
+                      }
+                      return (
+                        <button
+                          key={pageNum}
+                          onClick={() => setCurrentPage(pageNum)}
+                          className={`w-9 h-9 rounded-lg flex items-center justify-center text-sm font-medium transition-colors ${
+                            currentPage === pageNum 
+                              ? 'bg-neon-blue text-dark-primary' 
+                              : 'bg-gray-800 text-gray-400 hover:bg-gray-700'
+                          }`}
+                          data-testid={`button-page-${pageNum}`}
+                        >
+                          {pageNum}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  
+                  <button
+                    onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                    disabled={currentPage === totalPages}
+                    className="w-9 h-9 rounded-lg bg-gray-800 flex items-center justify-center text-gray-400 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-700"
+                    data-testid="button-next-page"
+                  >
+                    <i className="fas fa-chevron-right text-sm"></i>
+                  </button>
+                </div>
+              )}
+              
+              {walletTxs.length > 0 && (
+                <p className="text-center text-xs text-gray-500 mt-3">
+                  Showing {startIdx + 1}-{Math.min(startIdx + ITEMS_PER_PAGE, walletTxs.length)} of {walletTxs.length} transactions
+                </p>
+              )}
+            </>
+          );
+        })()}
       </section>
 
       <Dialog open={depositModalOpen} onOpenChange={setDepositModalOpen}>
