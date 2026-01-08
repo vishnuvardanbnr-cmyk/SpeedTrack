@@ -17,6 +17,7 @@ export default function Home() {
   const [, setLocation] = useLocation();
   const { account, isConnected } = useWeb3();
   const [showRegisterModal, setShowRegisterModal] = useState(false);
+  const [referralCodeFromUrl, setReferralCodeFromUrl] = useState<string | null>(null);
   const [isCheckingStatus, setIsCheckingStatus] = useState(false);
   const [userStatus, setUserStatus] = useState<{
     isRegistered: boolean;
@@ -39,6 +40,8 @@ export default function Home() {
       console.log('Referral code detected in URL:', refCode);
       // Set fresh referral code from URL only
       localStorage.setItem('pendingReferralCode', refCode);
+      // Also set state to pass directly to modal (avoids timing issues)
+      setReferralCodeFromUrl(refCode);
     }
     
     if (refAddress) {
@@ -139,6 +142,7 @@ export default function Home() {
           await new Promise(resolve => setTimeout(resolve, 2000));
           setLocation('/activate');
         }}
+        initialReferralCode={referralCodeFromUrl}
       />
 
       {isConnected && userStatus.isRegistered && !userStatus.isActivated && !isCheckingStatus && (

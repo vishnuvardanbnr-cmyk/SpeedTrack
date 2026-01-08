@@ -11,9 +11,10 @@ interface RegistrationModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSuccess: () => void;
+  initialReferralCode?: string | null;
 }
 
-export default function RegistrationModal({ isOpen, onClose, onSuccess }: RegistrationModalProps) {
+export default function RegistrationModal({ isOpen, onClose, onSuccess, initialReferralCode }: RegistrationModalProps) {
   const { account } = useWeb3();
   const [formData, setFormData] = useState({
     referralCode: ""
@@ -35,12 +36,14 @@ export default function RegistrationModal({ isOpen, onClose, onSuccess }: Regist
         }
       }
       
-      // Read referral data from localStorage - ONLY use pendingReferralCode (set from URL params)
+      // Priority: prop > localStorage
       const pendingCode = localStorage.getItem('pendingReferralCode');
+      const codeToUse = initialReferralCode || pendingCode;
       
-      console.log('📋 Reading from localStorage when modal opens:');
-      console.log('  - pendingReferralCode:', pendingCode);
-      const codeToUse = pendingCode;
+      console.log('📋 Referral code sources:');
+      console.log('  - From prop (initialReferralCode):', initialReferralCode);
+      console.log('  - From localStorage (pendingReferralCode):', pendingCode);
+      console.log('  - Using:', codeToUse);
       
       // Set referral code if found
       if (codeToUse) {
@@ -62,7 +65,7 @@ export default function RegistrationModal({ isOpen, onClose, onSuccess }: Regist
     }
     
     checkAndSetup();
-  }, [isOpen, account, onClose]);
+  }, [isOpen, account, onClose, initialReferralCode]);
 
 
 
