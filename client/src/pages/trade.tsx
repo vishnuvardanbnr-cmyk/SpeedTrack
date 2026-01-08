@@ -3,12 +3,15 @@
 import { useState, useEffect } from "react";
 import { useWeb3 } from "@/lib/web3/Web3Context";
 import { sellST, calculateSellAmount, getSTPrice } from "@/lib/web3/trading";
-import { getUserCurrentPoolInfo, investInPool, getPoolInfo, UserPoolInfo } from "@/lib/web3/pools";
+import { getUserCurrentPoolInfo, investInPool, getPoolInfo, UserPoolInfo, getActiveInvestment } from "@/lib/web3/pools";
+import { getUserDetails } from "@/lib/web3/activation";
 import { showToast } from "@/lib/toast";
 import Header from "@/components/speedtrack/layout/Header";
 import BottomNav from "@/components/speedtrack/layout/BottomNav";
 import Button from "@/components/speedtrack/ui/Button";
 import ProtectedPage from "@/components/speedtrack/guards/ProtectedPage";
+
+const MAX_INVESTMENTS = [500, 1000, 2000, 5000, 10000];
 
 export default function TradePage() {
   return (
@@ -29,6 +32,10 @@ function TradeContent() {
   const [investAmount, setInvestAmount] = useState("");
   const [isInvesting, setIsInvesting] = useState(false);
   const [currentPoolProgress, setCurrentPoolProgress] = useState(0);
+  const [userLimit, setUserLimit] = useState(500);
+  const [activeInvestment, setActiveInvestment] = useState(0);
+  const [poolCapacity, setPoolCapacity] = useState(0);
+  const [poolFilled, setPoolFilled] = useState(0);
 
   useEffect(() => {
     async function fetchPrice() {
@@ -50,10 +57,20 @@ function TradeContent() {
       if (!account || !isConnected) return;
       
       try {
-        const info = await getUserCurrentPoolInfo(account);
+        const [info, userDetails, activeInv] = await Promise.all([
+          getUserCurrentPoolInfo(account),
+          getUserDetails(account),
+          getActiveInvestment(account)
+        ]);
+        
         setPoolInfo(info);
         
-        // Calculate pool progress for display
+        const level = parseInt(userDetails.activationLevel || '1');
+        const maxInv = level > 0 && level <= 5 ? MAX_INVESTMENTS[level - 1] : 500;
+        setUserLimit(maxInv);
+        setActiveInvestment(parseFloat(activeInv) || 0);
+        
+        // Calculate pool progress and set pool capacity/filled
         if (info.isRootLeader && info.hasPersonalPool) {
           const personalProgress = parseFloat(info.personalPoolSize) > 0 
             ? (parseFloat(info.personalPoolFilled) / parseFloat(info.personalPoolSize)) * 100 
@@ -64,14 +81,20 @@ function TradeContent() {
               ? (parseFloat(info.globalPoolFilled) / parseFloat(info.globalPoolSize)) * 100 
               : 0;
             setCurrentPoolProgress(globalProgress);
+            setPoolCapacity(parseFloat(info.globalPoolSize) || 0);
+            setPoolFilled(parseFloat(info.globalPoolFilled) || 0);
           } else {
             setCurrentPoolProgress(personalProgress);
+            setPoolCapacity(parseFloat(info.personalPoolSize) || 0);
+            setPoolFilled(parseFloat(info.personalPoolFilled) || 0);
           }
         } else if (!info.isRootLeader && info.assignedPoolIndex > 0) {
           const assignedProgress = parseFloat(info.assignedPoolSize) > 0 
             ? (parseFloat(info.assignedPoolFilled) / parseFloat(info.assignedPoolSize)) * 100 
             : 0;
           setCurrentPoolProgress(assignedProgress);
+          setPoolCapacity(parseFloat(info.assignedPoolSize) || 0);
+          setPoolFilled(parseFloat(info.assignedPoolFilled) || 0);
         }
       } catch (error) {
         console.error("Failed to fetch pool info:", error);
@@ -363,91 +386,147 @@ function TradeContent() {
       </section>
 
       {/* Pool Investment Section - Only show if eligible */}
-      {poolStatus.canInvest && (
+      {poolStatus.canInvest && (() => {
+        const userRemaining = Math.max(0, userLimit - activeInvestment);
+        const poolAvailable = poolCapacity > 0 ? Math.max(0, poolCapacity - poolFilled) : 999999;
+        const effectiveMax = Math.min(userRemaining, poolAvailable, parseFloat(balances.usdt) || 0);
+        const quickAmounts = [50, 100, 250, 500].filter(a => a <= effectiveMax && a >= 10);
+        
+        return (
         <section className="px-4 mb-8">
           <div className="bg-gradient-to-br from-gray-900 to-gray-800 rounded-3xl p-6 border border-gray-700">
-            <div className="text-center mb-6">
-              <h2 className="text-2xl font-orbitron font-bold text-neon-blue mb-2">
+            <div className="text-center mb-5">
+              <h2 className="text-xl font-orbitron font-bold text-neon-blue mb-1">
                 Pool Investment
               </h2>
-              <p className="text-gray-400 text-sm">
+              <p className="text-gray-400 text-xs">
                 {poolStatus.poolType === 'global' 
-                  ? 'Your personal pool is complete! Invest in the global pool.'
+                  ? 'Personal pool complete! Invest in global pool.'
                   : poolStatus.poolType === 'personal'
                   ? 'Invest in your personal pool to grow your team.'
                   : 'Invest in your assigned pool to earn returns.'}
               </p>
             </div>
 
-            {/* Pool Progress */}
-            <div className="bg-gray-800/50 rounded-xl p-4 mb-6">
-              <div className="flex justify-between items-center mb-2">
-                <span className="text-sm text-gray-400">
-                  {poolStatus.poolType === 'global' ? 'Global Pool' : 
-                   poolStatus.poolType === 'personal' ? 'Personal Pool' : 'Current Pool'} Progress
-                </span>
-                <span className="text-sm font-bold text-white">{currentPoolProgress.toFixed(1)}%</span>
+            {/* User Limit Info */}
+            <div className="bg-gray-800/50 rounded-xl p-3 mb-3 border border-gray-700/30">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs text-gray-400">Your Investment Limit</span>
+                <span className="text-xs font-bold text-neon-blue">${userLimit.toLocaleString()}</span>
               </div>
-              <div className="h-3 bg-gray-700 rounded-full overflow-hidden">
-                <div 
-                  className="h-full bg-gradient-to-r from-neon-blue to-electric-purple transition-all duration-500"
-                  style={{ width: `${Math.min(currentPoolProgress, 100)}%` }}
-                ></div>
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs text-gray-400">Already Invested</span>
+                <span className="text-xs text-gray-300">${activeInvestment.toFixed(2)}</span>
+              </div>
+              <div className="h-px bg-gray-700 my-2"></div>
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium text-white">Remaining Limit</span>
+                <span className={`text-sm font-bold ${userRemaining > 0 ? 'text-green-400' : 'text-red-400'}`}>
+                  ${userRemaining.toFixed(2)}
+                </span>
               </div>
             </div>
 
+            {/* Pool Capacity Info */}
+            <div className="bg-gray-800/50 rounded-xl p-3 mb-3 border border-gray-700/30">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs text-gray-400">
+                  {poolStatus.poolType === 'global' ? 'Global Pool' : 
+                   poolStatus.poolType === 'personal' ? 'Personal Pool' : 'Pool'} Capacity
+                </span>
+                <span className="text-xs font-bold text-electric-purple">
+                  ${poolCapacity > 0 ? poolCapacity.toLocaleString() : 'Unlimited'}
+                </span>
+              </div>
+              {poolCapacity > 0 && (
+                <>
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-xs text-gray-400">Pool Filled</span>
+                    <span className="text-xs text-gray-300">${poolFilled.toFixed(2)}</span>
+                  </div>
+                  <div className="w-full h-2 bg-gray-700 rounded-full overflow-hidden mb-2">
+                    <div 
+                      className="h-full bg-gradient-to-r from-electric-purple to-neon-blue transition-all duration-500"
+                      style={{ width: `${currentPoolProgress}%` }}
+                    ></div>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-medium text-white">Available Space</span>
+                    <span className={`text-sm font-bold ${poolAvailable > 0 ? 'text-green-400' : 'text-red-400'}`}>
+                      ${poolAvailable.toFixed(2)}
+                    </span>
+                  </div>
+                </>
+              )}
+            </div>
+
             {/* USDT Balance Display */}
-            <div className="bg-gradient-to-r from-green-500/10 to-emerald-500/10 rounded-xl p-4 border border-green-500/30 mb-6">
+            <div className="bg-neon-blue/10 rounded-xl p-3 border border-neon-blue/20 mb-4">
               <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-3">
-                  <div className="w-10 h-10 rounded-full bg-green-500/20 flex items-center justify-center">
-                    <i className="fas fa-dollar-sign text-green-400"></i>
-                  </div>
-                  <div>
-                    <p className="text-xs text-gray-400">Your USDT Balance</p>
-                    <p className="text-xl font-bold text-white">{parseFloat(balances.usdt).toFixed(2)} USDT</p>
-                  </div>
+                <div className="flex items-center gap-2">
+                  <i className="fas fa-wallet text-neon-blue text-sm"></i>
+                  <span className="text-xs text-gray-300">Your USDT Balance</span>
                 </div>
+                <span className="text-sm font-bold text-white">
+                  ${parseFloat(balances.usdt || '0').toFixed(2)}
+                </span>
               </div>
             </div>
 
             {/* Investment Form */}
-            <div className="space-y-4">
+            <div className="space-y-3">
               <div>
-                <label className="block text-sm font-medium text-gray-300 mb-2">
-                  Investment Amount (USDT)
+                <label className="block text-xs font-medium text-gray-400 mb-1.5">
+                  Investment Amount
                 </label>
                 <div className="relative">
                   <input
                     type="number"
                     value={investAmount}
                     onChange={(e) => setInvestAmount(e.target.value)}
-                    className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 pr-20 text-white focus:outline-none focus:border-neon-blue"
+                    className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 pr-24 text-white text-lg font-bold focus:outline-none focus:border-neon-blue"
                     placeholder="0.00"
                     disabled={isInvesting}
                     step="1"
-                    min="1"
+                    min="10"
                     data-testid="input-invest-amount"
                   />
-                  <button
-                    type="button"
-                    onClick={() => setInvestAmount(balances.usdt)}
-                    className="absolute right-3 top-1/2 transform -translate-y-1/2 text-neon-blue text-sm font-bold hover:text-electric-purple"
-                    disabled={isInvesting}
-                    data-testid="button-invest-max"
-                  >
-                    MAX
-                  </button>
+                  <div className="absolute right-3 top-1/2 transform -translate-y-1/2 flex items-center gap-2">
+                    <span className="text-gray-400 text-sm">USDT</span>
+                    <button
+                      type="button"
+                      onClick={() => setInvestAmount(Math.max(0, effectiveMax).toFixed(2))}
+                      className="text-neon-blue text-xs font-bold hover:text-electric-purple px-2 py-1 bg-neon-blue/10 rounded"
+                      disabled={isInvesting}
+                      data-testid="button-invest-max"
+                    >
+                      MAX
+                    </button>
+                  </div>
                 </div>
-                <p className="text-xs text-gray-400 mt-1">
-                  Available: {parseFloat(balances.usdt).toFixed(2)} USDT
-                </p>
               </div>
+
+              {/* Quick Amount Buttons */}
+              {quickAmounts.length > 0 && (
+                <div className="flex gap-2">
+                  {quickAmounts.map((qa) => (
+                    <button
+                      key={qa}
+                      type="button"
+                      onClick={() => setInvestAmount(qa.toString())}
+                      className="flex-1 py-2 text-xs font-medium bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-lg transition-colors"
+                      data-testid={`button-quick-amount-${qa}`}
+                    >
+                      ${qa}
+                    </button>
+                  ))}
+                </div>
+              )}
 
               {/* Investment Button */}
               <button
                 onClick={handleInvest}
-                disabled={isInvesting || !investAmount || parseFloat(investAmount) <= 0}
+                disabled={isInvesting || !investAmount || parseFloat(investAmount) <= 0 || userRemaining <= 0 || effectiveMax < 10}
                 className="w-full py-4 rounded-xl font-bold text-lg bg-gradient-to-r from-neon-blue to-electric-purple text-white disabled:opacity-50 disabled:cursor-not-allowed transition-all"
                 data-testid="button-invest-pool"
               >
@@ -458,7 +537,7 @@ function TradeContent() {
                   </>
                 ) : (
                   <>
-                    <i className="fas fa-plus-circle mr-2"></i>
+                    <i className="fas fa-rocket mr-2"></i>
                     {poolStatus.buttonText}
                   </>
                 )}
@@ -466,7 +545,8 @@ function TradeContent() {
             </div>
           </div>
         </section>
-      )}
+        );
+      })()}
 
       <section className="px-4 mb-8">
         <div className="bg-gradient-to-r from-blue-500/10 to-purple-500/10 rounded-2xl p-4 border border-blue-500/30">
