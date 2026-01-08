@@ -1,0 +1,257 @@
+[PM2] Applying action restartProcessId on app [speedtrack](ids: [ 0 ])
+[PM2] [speedtrack](0) ✓
+┌────┬────────────────────┬──────────┬──────┬───────────┬──────────┬──────────┐
+│ id │ name               │ mode     │ ↺    │ status    │ cpu      │ memory   │
+├────┼────────────────────┼──────────┼──────┼───────────┼──────────┼──────────┤
+│ 0  │ speedtrack         │ fork     │ 4    │ online    │ 0%       │ 12.0mb   │
+└────┴────────────────────┴──────────┴──────┴───────────┴──────────┴──────────┘
+[TAILING] Tailing last 20 lines for [speedtrack] process (change the value with --lines option)
+/root/.pm2/logs/speedtrack-error.log last 20 lines:
+/root/.pm2/logs/speedtrack-out.log last 20 lines:
+0|speedtra | 1:10:05 PM [express] GET /api/currency/getTradeCurrencyList 200 in 3ms
+0|speedtra | 1:10:05 PM [express] GET /api/public/ 200 in 23ms
+0|speedtra | 1:10:05 PM [express] GET /api/seller/index/GetSellerConfigAll 200 in 5ms
+0|speedtra | 1:10:05 PM [express] GET /api/unSecurity/app/listAppVersionInfo 200 in 1ms
+0|speedtra | 1:10:05 PM [express] GET /api/api/exchangerateuserconfig!get.action 200 in 2ms
+0|speedtra | 1:10:05 PM [express] POST /api/system/systemConfigs/getCustomerServiceLink 200 in 3ms
+0|speedtra | 1:10:06 PM [express] POST /api/heartbeat 200 in 2ms
+0|speedtra | 8:45:35 AM [express] GET /api/.env 200 in 1ms
+0|speedtra | 8:45:35 AM [express] GET /api/.env.local 200 in 2ms
+0|speedtra | 8:45:35 AM [express] GET /api/.env.production 200 in 2ms
+0|speedtra | 8:45:35 AM [express] GET /api/.env.staging 200 in 1ms
+0|speedtra | 8:45:35 AM [express] GET /api/.env.development 200 in 2ms
+0|speedtra | 8:45:49 AM [express] GET /apis/.env 200 in 2ms
+0|speedtra | 8:45:49 AM [express] GET /apis/.env.local 200 in 2ms
+0|speedtra | 8:45:50 AM [express] GET /apis/.env.production 200 in 2ms
+0|speedtra | 8:45:50 AM [express] GET /apis/.env.staging 200 in 2ms
+0|speedtra | 8:45:52 AM [express] GET /api/env/ 200 in 1ms
+0|speedtra | 8:45:52 AM [express] GET /api/environment/ 200 in 8ms
+0|speedtra | 8:45:52 AM [express] GET /api/config/ 200 in 1ms
+0|speedtra | 10:14:18 AM [express] GET /api/.env 200 in 3ms
+
+0|speedtrack  | > rest-express@1.0.0 start
+0|speedtrack  | > NODE_ENV=production node dist/index.cjs
+0|speedtrack  | node:internal/modules/cjs/loader:1210
+0|speedtrack  |   throw err;
+0|speedtrack  |   ^
+0|speedtrack  | Error: Cannot find module '/var/www/speedtrack/dist/index.cjs'
+0|speedtrack  |     at Module._resolveFilename (node:internal/modules/cjs/loader:1207:15)
+0|speedtrack  |     at Module._load (node:internal/modules/cjs/loader:1038:27)
+0|speedtrack  |     at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:164:12)
+0|speedtrack  |     at node:internal/main/run_main_module:28:49 {
+0|speedtrack  |   code: 'MODULE_NOT_FOUND',
+0|speedtrack  |   requireStack: []
+0|speedtrack  | }
+0|speedtrack  | Node.js v20.19.6
+0|speedtrack  | > rest-express@1.0.0 start
+0|speedtrack  | > NODE_ENV=production node dist/index.cjs
+0|speedtrack  | node:internal/modules/cjs/loader:1210
+0|speedtrack  |   throw err;
+0|speedtrack  |   ^
+0|speedtrack  | Error: Cannot find module '/var/www/speedtrack/dist/index.cjs'
+0|speedtrack  |     at Module._resolveFilename (node:internal/modules/cjs/loader:1207:15)
+0|speedtrack  |     at Module._load (node:internal/modules/cjs/loader:1038:27)
+0|speedtrack  |     at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:164:12)
+0|speedtrack  |     at node:internal/main/run_main_module:28:49 {
+0|speedtrack  |   code: 'MODULE_NOT_FOUND',
+0|speedtrack  |   requireStack: []
+0|speedtrack  | }
+0|speedtrack  | Node.js v20.19.6
+0|speedtrack  | > rest-express@1.0.0 start
+0|speedtrack  | > NODE_ENV=production node dist/index.cjs
+0|speedtrack  | node:internal/modules/cjs/loader:1210
+0|speedtrack  |   throw err;
+0|speedtrack  |   ^
+0|speedtrack  | Error: Cannot find module '/var/www/speedtrack/dist/index.cjs'
+0|speedtrack  |     at Module._resolveFilename (node:internal/modules/cjs/loader:1207:15)
+0|speedtrack  |     at Module._load (node:internal/modules/cjs/loader:1038:27)
+0|speedtrack  |     at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:164:12)
+0|speedtrack  |     at node:internal/main/run_main_module:28:49 {
+0|speedtrack  |   code: 'MODULE_NOT_FOUND',
+0|speedtrack  |   requireStack: []
+0|speedtrack  | }
+0|speedtrack  | Node.js v20.19.6
+0|speedtrack  | > rest-express@1.0.0 start
+0|speedtrack  | > NODE_ENV=production node dist/index.cjs
+0|speedtrack  | node:internal/modules/cjs/loader:1210
+0|speedtrack  |   throw err;
+0|speedtrack  |   ^
+0|speedtrack  | Error: Cannot find module '/var/www/speedtrack/dist/index.cjs'
+0|speedtrack  |     at Module._resolveFilename (node:internal/modules/cjs/loader:1207:15)
+0|speedtrack  |     at Module._load (node:internal/modules/cjs/loader:1038:27)
+0|speedtrack  |     at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:164:12)
+0|speedtrack  |     at node:internal/main/run_main_module:28:49 {
+0|speedtrack  |   code: 'MODULE_NOT_FOUND',
+0|speedtrack  |   requireStack: []
+0|speedtrack  | }
+0|speedtrack  | Node.js v20.19.6
+0|speedtrack  | > rest-express@1.0.0 start
+0|speedtrack  | > NODE_ENV=production node dist/index.cjs
+0|speedtrack  | node:internal/modules/cjs/loader:1210
+0|speedtrack  |   throw err;
+0|speedtrack  |   ^
+0|speedtrack  | Error: Cannot find module '/var/www/speedtrack/dist/index.cjs'
+0|speedtrack  |     at Module._resolveFilename (node:internal/modules/cjs/loader:1207:15)
+0|speedtrack  |     at Module._load (node:internal/modules/cjs/loader:1038:27)
+0|speedtrack  |     at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:164:12)
+0|speedtrack  |     at node:internal/main/run_main_module:28:49 {
+0|speedtrack  |   code: 'MODULE_NOT_FOUND',
+0|speedtrack  |   requireStack: []
+0|speedtrack  | }
+0|speedtrack  | Node.js v20.19.6
+0|speedtrack  | > rest-express@1.0.0 start
+0|speedtrack  | > NODE_ENV=production node dist/index.cjs
+0|speedtrack  | node:internal/modules/cjs/loader:1210
+0|speedtrack  |   throw err;
+0|speedtrack  |   ^
+0|speedtrack  | Error: Cannot find module '/var/www/speedtrack/dist/index.cjs'
+0|speedtrack  |     at Module._resolveFilename (node:internal/modules/cjs/loader:1207:15)
+0|speedtrack  |     at Module._load (node:internal/modules/cjs/loader:1038:27)
+0|speedtrack  |     at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:164:12)
+0|speedtrack  |     at node:internal/main/run_main_module:28:49 {
+0|speedtrack  |   code: 'MODULE_NOT_FOUND',
+0|speedtrack  |   requireStack: []
+0|speedtrack  | }
+0|speedtrack  | Node.js v20.19.6
+0|speedtrack  | > rest-express@1.0.0 start
+0|speedtrack  | > NODE_ENV=production node dist/index.cjs
+0|speedtrack  | node:internal/modules/cjs/loader:1210
+0|speedtrack  |   throw err;
+0|speedtrack  |   ^
+0|speedtrack  | Error: Cannot find module '/var/www/speedtrack/dist/index.cjs'
+0|speedtrack  |     at Module._resolveFilename (node:internal/modules/cjs/loader:1207:15)
+0|speedtrack  |     at Module._load (node:internal/modules/cjs/loader:1038:27)
+0|speedtrack  |     at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:164:12)
+0|speedtrack  |     at node:internal/main/run_main_module:28:49 {
+0|speedtrack  |   code: 'MODULE_NOT_FOUND',
+0|speedtrack  |   requireStack: []
+0|speedtrack  | }
+0|speedtrack  | Node.js v20.19.6
+0|speedtrack  | > rest-express@1.0.0 start
+0|speedtrack  | > NODE_ENV=production node dist/index.cjs
+0|speedtrack  | node:internal/modules/cjs/loader:1210
+0|speedtrack  |   throw err;
+0|speedtrack  |   ^
+0|speedtrack  | Error: Cannot find module '/var/www/speedtrack/dist/index.cjs'
+0|speedtrack  |     at Module._resolveFilename (node:internal/modules/cjs/loader:1207:15)
+0|speedtrack  |     at Module._load (node:internal/modules/cjs/loader:1038:27)
+0|speedtrack  |     at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:164:12)
+0|speedtrack  |     at node:internal/main/run_main_module:28:49 {
+0|speedtrack  |   code: 'MODULE_NOT_FOUND',
+0|speedtrack  |   requireStack: []
+0|speedtrack  | }
+0|speedtrack  | Node.js v20.19.6
+0|speedtrack  | > rest-express@1.0.0 start
+0|speedtrack  | > NODE_ENV=production node dist/index.cjs
+0|speedtrack  | node:internal/modules/cjs/loader:1210
+0|speedtrack  |   throw err;
+0|speedtrack  |   ^
+0|speedtrack  | Error: Cannot find module '/var/www/speedtrack/dist/index.cjs'
+0|speedtrack  |     at Module._resolveFilename (node:internal/modules/cjs/loader:1207:15)
+0|speedtrack  |     at Module._load (node:internal/modules/cjs/loader:1038:27)
+0|speedtrack  |     at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:164:12)
+0|speedtrack  |     at node:internal/main/run_main_module:28:49 {
+0|speedtrack  |   code: 'MODULE_NOT_FOUND',
+0|speedtrack  |   requireStack: []
+0|speedtrack  | }
+0|speedtrack  | Node.js v20.19.6
+0|speedtrack  | > rest-express@1.0.0 start
+0|speedtrack  | > NODE_ENV=production node dist/index.cjs
+0|speedtrack  | node:internal/modules/cjs/loader:1210
+0|speedtrack  |   throw err;
+0|speedtrack  |   ^
+0|speedtrack  | Error: Cannot find module '/var/www/speedtrack/dist/index.cjs'
+0|speedtrack  |     at Module._resolveFilename (node:internal/modules/cjs/loader:1207:15)
+0|speedtrack  |     at Module._load (node:internal/modules/cjs/loader:1038:27)
+0|speedtrack  |     at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:164:12)
+0|speedtrack  |     at node:internal/main/run_main_module:28:49 {
+0|speedtrack  |   code: 'MODULE_NOT_FOUND',
+0|speedtrack  |   requireStack: []
+0|speedtrack  | }
+0|speedtrack  | Node.js v20.19.6
+0|speedtrack  | > rest-express@1.0.0 start
+0|speedtrack  | > NODE_ENV=production node dist/index.cjs
+0|speedtrack  | node:internal/modules/cjs/loader:1210
+0|speedtrack  |   throw err;
+0|speedtrack  |   ^
+0|speedtrack  | Error: Cannot find module '/var/www/speedtrack/dist/index.cjs'
+0|speedtrack  |     at Module._resolveFilename (node:internal/modules/cjs/loader:1207:15)
+0|speedtrack  |     at Module._load (node:internal/modules/cjs/loader:1038:27)
+0|speedtrack  |     at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:164:12)
+0|speedtrack  |     at node:internal/main/run_main_module:28:49 {
+0|speedtrack  |   code: 'MODULE_NOT_FOUND',
+0|speedtrack  |   requireStack: []
+0|speedtrack  | }
+0|speedtrack  | Node.js v20.19.6
+0|speedtrack  | > rest-express@1.0.0 start
+0|speedtrack  | > NODE_ENV=production node dist/index.cjs
+0|speedtrack  | node:internal/modules/cjs/loader:1210
+0|speedtrack  |   throw err;
+0|speedtrack  |   ^
+0|speedtrack  | Error: Cannot find module '/var/www/speedtrack/dist/index.cjs'
+0|speedtrack  |     at Module._resolveFilename (node:internal/modules/cjs/loader:1207:15)
+0|speedtrack  |     at Module._load (node:internal/modules/cjs/loader:1038:27)
+0|speedtrack  |     at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:164:12)
+0|speedtrack  |     at node:internal/main/run_main_module:28:49 {
+0|speedtrack  |   code: 'MODULE_NOT_FOUND',
+0|speedtrack  |   requireStack: []
+0|speedtrack  | }
+0|speedtrack  | Node.js v20.19.6
+0|speedtrack  | > rest-express@1.0.0 start
+0|speedtrack  | > NODE_ENV=production node dist/index.cjs
+0|speedtrack  | node:internal/modules/cjs/loader:1210
+0|speedtrack  |   throw err;
+0|speedtrack  |   ^
+0|speedtrack  | Error: Cannot find module '/var/www/speedtrack/dist/index.cjs'
+0|speedtrack  |     at Module._resolveFilename (node:internal/modules/cjs/loader:1207:15)
+0|speedtrack  |     at Module._load (node:internal/modules/cjs/loader:1038:27)
+0|speedtrack  |     at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:164:12)
+0|speedtrack  |     at node:internal/main/run_main_module:28:49 {
+0|speedtrack  |   code: 'MODULE_NOT_FOUND',
+0|speedtrack  |   requireStack: []
+0|speedtrack  | }
+0|speedtrack  | Node.js v20.19.6
+0|speedtrack  | > rest-express@1.0.0 start
+0|speedtrack  | > NODE_ENV=production node dist/index.cjs
+0|speedtrack  | node:internal/modules/cjs/loader:1210
+0|speedtrack  |   throw err;
+0|speedtrack  |   ^
+0|speedtrack  | Error: Cannot find module '/var/www/speedtrack/dist/index.cjs'
+0|speedtrack  |     at Module._resolveFilename (node:internal/modules/cjs/loader:1207:15)
+0|speedtrack  |     at Module._load (node:internal/modules/cjs/loader:1038:27)
+0|speedtrack  |     at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:164:12)
+0|speedtrack  |     at node:internal/main/run_main_module:28:49 {
+0|speedtrack  |   code: 'MODULE_NOT_FOUND',
+0|speedtrack  |   requireStack: []
+0|speedtrack  | }
+0|speedtrack  | Node.js v20.19.6
+0|speedtrack  | > rest-express@1.0.0 start
+0|speedtrack  | > NODE_ENV=production node dist/index.cjs
+0|speedtrack  | node:internal/modules/cjs/loader:1210
+0|speedtrack  |   throw err;
+0|speedtrack  |   ^
+0|speedtrack  | Error: Cannot find module '/var/www/speedtrack/dist/index.cjs'
+0|speedtrack  |     at Module._resolveFilename (node:internal/modules/cjs/loader:1207:15)
+0|speedtrack  |     at Module._load (node:internal/modules/cjs/loader:1038:27)
+0|speedtrack  |     at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:164:12)
+0|speedtrack  |     at node:internal/main/run_main_module:28:49 {
+0|speedtrack  |   code: 'MODULE_NOT_FOUND',
+0|speedtrack  |   requireStack: []
+0|speedtrack  | }
+0|speedtrack  | Node.js v20.19.6
+0|speedtrack  | > rest-express@1.0.0 start
+0|speedtrack  | > NODE_ENV=production node dist/index.cjs
+0|speedtrack  | node:internal/modules/cjs/loader:1210
+0|speedtrack  |   throw err;
+0|speedtrack  |   ^
+0|speedtrack  | Error: Cannot find module '/var/www/speedtrack/dist/index.cjs'
+0|speedtrack  |     at Module._resolveFilename (node:internal/modules/cjs/loader:1207:15)
+0|speedtrack  |     at Module._load (node:internal/modules/cjs/loader:1038:27)
+0|speedtrack  |     at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:164:12)
+0|speedtrack  |     at node:internal/main/run_main_module:28:49 {
+0|speedtrack  |   code: 'MODULE_NOT_FOUND',
+0|speedtrack  |   requireStack: []
+0|speedtrack  | }
+0|speedtrack  | Node.js v20.19.6
+^C
+root@ubuntu-s-1vcpu-2gb-sgp1-01:/var/www/speedtrack/dist# 
