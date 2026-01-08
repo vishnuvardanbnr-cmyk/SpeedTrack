@@ -24,16 +24,23 @@ export async function registerUser(data: RegistrationData): Promise<ethers.Contr
   // Step 3: Prepare parameters - new contract uses register(referralCode, name, email)
   console.log('Step 3: Preparing parameters...');
   
-  // Convert referral code to uppercase (contract expects uppercase)
-  const referralCodeUpper = data.referralCode.toUpperCase();
-  console.log('  - Referral Code (uppercase):', referralCodeUpper);
+  // Keep original case - contract uses case-sensitive comparison
+  // Admin code is "SpeedTrack" (mixed case), but also check for common variations
+  let referralCode = data.referralCode.trim();
+  
+  // Handle common admin code variations - contract expects exactly "SpeedTrack"
+  if (referralCode.toUpperCase() === 'SPEEDTRACK') {
+    referralCode = 'SpeedTrack';  // Exact case the contract expects
+  }
+  
+  console.log('  - Referral Code:', referralCode);
   
   // New contract: register(string _referralCode, string _name, string _email)
   const name = '';  // Name can be set later via completeProfile
   const email = ''; // Email can be set later via completeProfile
   
   console.log('✓ Final parameters:');
-  console.log('    - _referralCode:', referralCodeUpper);
+  console.log('    - _referralCode:', referralCode);
   console.log('    - _name:', name);
   console.log('    - _email:', email);
 
@@ -46,7 +53,7 @@ export async function registerUser(data: RegistrationData): Promise<ethers.Contr
     console.log('  Function: register(string _referralCode, string _name, string _email)');
     
     const tx = await speedTrack.register(
-      referralCodeUpper,
+      referralCode,
       name,
       email
     );
