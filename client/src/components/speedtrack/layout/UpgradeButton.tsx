@@ -14,14 +14,13 @@ export default function UpgradeButton() {
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const upgradeLevels = [
-    { level: 0, fee: "10", maxInvestment: "50", label: "Starter" },
-    { level: 1, fee: "50", maxInvestment: "250", label: "Bronze" },
-    { level: 2, fee: "100", maxInvestment: "500", label: "Silver" },
-    { level: 3, fee: "250", maxInvestment: "1250", label: "Gold" },
-    { level: 4, fee: "500", maxInvestment: "2500", label: "Platinum" },
+    { level: 0, fee: "10", maxInvestment: "500", label: "Starter", icon: "fa-seedling", color: "gray" },
+    { level: 1, fee: "20", maxInvestment: "1,000", label: "Bronze", icon: "fa-medal", color: "amber" },
+    { level: 2, fee: "30", maxInvestment: "2,000", label: "Silver", icon: "fa-star", color: "slate" },
+    { level: 3, fee: "50", maxInvestment: "5,000", label: "Gold", icon: "fa-crown", color: "yellow" },
+    { level: 4, fee: "100", maxInvestment: "10,000", label: "Platinum", icon: "fa-gem", color: "cyan" },
   ];
 
-  // Fetch current activation level
   useEffect(() => {
     async function fetchCurrentLevel() {
       if (!account || !isConnected) return;
@@ -39,7 +38,6 @@ export default function UpgradeButton() {
     fetchCurrentLevel();
   }, [account, isConnected]);
 
-  // Close dropdown when clicking outside
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
@@ -59,8 +57,9 @@ export default function UpgradeButton() {
       return;
     }
 
-    // Check if trying to upgrade to same or lower level
-    if (levelIndex <= currentLevel) {
+    const targetLevel = levelIndex + 1;
+    
+    if (targetLevel <= currentLevel) {
       showToast("You can only upgrade to a higher level", 'warning');
       return;
     }
@@ -77,10 +76,9 @@ export default function UpgradeButton() {
       
       await tx.wait();
       
-      showToast(`Successfully upgraded to ${selectedPackage.label}! 🎉`, 'success');
+      showToast(`Successfully upgraded to ${selectedPackage.label}!`, 'success');
       
-      // Update current level and refresh balances
-      setCurrentLevel(levelIndex);
+      setCurrentLevel(targetLevel);
       await refreshBalances();
       
     } catch (error: any) {
@@ -94,98 +92,118 @@ export default function UpgradeButton() {
 
   if (!isConnected) return null;
 
+  const currentPackage = currentLevel > 0 ? upgradeLevels[currentLevel - 1] : null;
+  const canUpgrade = currentLevel < 5;
+
   return (
     <div className="relative" ref={dropdownRef}>
       <button
         onClick={() => setIsOpen(!isOpen)}
-        disabled={isUpgrading}
+        disabled={isUpgrading || !canUpgrade}
+        data-testid="button-upgrade-dropdown"
         className={`
           w-full flex items-center justify-between
-          min-h-[48px] px-4 py-3 rounded-lg
-          bg-gradient-to-r from-electric-purple to-neon-blue
-          hover:from-electric-purple/80 hover:to-neon-blue/80
-          text-white font-semibold
+          px-3 py-2.5 rounded-xl
+          ${canUpgrade 
+            ? 'bg-gradient-to-r from-electric-purple/80 to-neon-blue/80 hover:from-electric-purple hover:to-neon-blue' 
+            : 'bg-gray-700'
+          }
+          text-white font-medium text-sm
           transition-all duration-200
-          disabled:opacity-50 disabled:cursor-not-allowed
-          active:scale-95
-          shadow-lg hover:shadow-xl
+          disabled:opacity-60 disabled:cursor-not-allowed
+          border border-white/10
         `}
       >
-        <div className="flex items-center space-x-3">
-          <i className="fas fa-arrow-up text-lg"></i>
-          <span className="text-sm">
-            {isUpgrading ? 'Upgrading...' : 'Upgrade Package'}
-          </span>
-        </div>
-        <i className={`fas fa-chevron-${isOpen ? 'up' : 'down'} text-sm transition-transform`}></i>
-      </button>
-
-      {/* Dropdown Menu */}
-      {isOpen && !isUpgrading && (
-        <div className="absolute top-full left-0 right-0 mt-2 bg-gray-800 border border-gray-700 rounded-lg shadow-2xl overflow-hidden z-50 animate-slideDown">
-          <div className="p-2 border-b border-gray-700 bg-gray-900">
-            <p className="text-xs text-gray-400 text-center">
-              Current: <span className="text-neon-blue font-semibold">
-                {upgradeLevels[currentLevel]?.label || 'None'}
-              </span>
+        <div className="flex items-center gap-2">
+          <div className="w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center">
+            <i className={`fas ${currentPackage?.icon || 'fa-arrow-up'} text-xs`}></i>
+          </div>
+          <div className="text-left">
+            <p className="text-xs opacity-70">
+              {isUpgrading ? 'Processing...' : (canUpgrade ? 'Upgrade' : 'Max Level')}
+            </p>
+            <p className="font-semibold text-sm">
+              {currentPackage?.label || 'Not Activated'}
             </p>
           </div>
+        </div>
+        {canUpgrade && (
+          <i className={`fas fa-chevron-${isOpen ? 'up' : 'down'} text-xs opacity-70`}></i>
+        )}
+      </button>
+
+      {isOpen && !isUpgrading && canUpgrade && (
+        <div className="absolute top-full left-0 right-0 mt-2 bg-[#0d1117] border border-gray-700/50 rounded-xl shadow-2xl overflow-hidden z-50">
+          <div className="p-3 border-b border-gray-700/50 bg-gray-800/50">
+            <div className="flex items-center justify-between">
+              <span className="text-xs text-gray-400">Current Level</span>
+              <span className="text-sm font-bold text-neon-blue">
+                {currentPackage?.label || 'None'}
+              </span>
+            </div>
+          </div>
           
-          <div className="max-h-[300px] overflow-y-auto">
-            {upgradeLevels.map((pkg) => {
-              const isCurrent = pkg.level === currentLevel;
-              const isLower = pkg.level < currentLevel;
-              const isUpgrade = pkg.level > currentLevel;
+          <div className="p-2 space-y-1.5 max-h-[280px] overflow-y-auto">
+            {upgradeLevels.map((pkg, idx) => {
+              const pkgLevel = idx + 1;
+              const isCurrent = pkgLevel === currentLevel;
+              const isLower = pkgLevel < currentLevel;
+              const isUpgrade = pkgLevel > currentLevel;
 
               return (
                 <button
                   key={pkg.level}
                   onClick={() => handleUpgrade(pkg.level)}
                   disabled={isCurrent || isLower}
+                  data-testid={`button-upgrade-level-${pkg.level}`}
                   className={`
-                    w-full p-3 text-left
+                    w-full p-3 rounded-lg text-left
                     transition-all duration-200
-                    border-b border-gray-700 last:border-b-0
                     ${isCurrent 
-                      ? 'bg-neon-blue/10 cursor-default' 
+                      ? 'bg-neon-blue/15 border border-neon-blue/30 cursor-default' 
                       : isLower
-                      ? 'bg-gray-900/50 cursor-not-allowed opacity-50'
-                      : 'hover:bg-gray-700 active:bg-gray-600'
+                      ? 'bg-gray-800/30 cursor-not-allowed opacity-40'
+                      : 'bg-gray-800/50 hover:bg-gray-700/70 border border-transparent hover:border-gray-600'
                     }
                   `}
                 >
-                  <div className="flex items-center justify-between">
-                    <div className="flex-1">
-                      <div className="flex items-center space-x-2 mb-1">
-                        <span className={`
-                          text-sm font-semibold
-                          ${isCurrent ? 'text-neon-blue' : isUpgrade ? 'text-white' : 'text-gray-500'}
-                        `}>
+                  <div className="flex items-center gap-3">
+                    <div className={`
+                      w-10 h-10 rounded-lg flex items-center justify-center
+                      ${isCurrent ? 'bg-neon-blue/20' : isUpgrade ? 'bg-electric-purple/20' : 'bg-gray-700/50'}
+                    `}>
+                      <i className={`fas ${pkg.icon} ${
+                        isCurrent ? 'text-neon-blue' : isUpgrade ? 'text-electric-purple' : 'text-gray-500'
+                      }`}></i>
+                    </div>
+                    
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className={`font-semibold text-sm ${
+                          isCurrent ? 'text-neon-blue' : isUpgrade ? 'text-white' : 'text-gray-500'
+                        }`}>
                           {pkg.label}
                         </span>
                         {isCurrent && (
-                          <span className="text-xs bg-neon-blue/20 text-neon-blue px-2 py-0.5 rounded-full">
-                            Current
-                          </span>
-                        )}
-                        {isUpgrade && (
-                          <span className="text-xs bg-green-500/20 text-green-400 px-2 py-0.5 rounded-full">
-                            Upgrade
+                          <span className="text-[10px] bg-neon-blue/20 text-neon-blue px-1.5 py-0.5 rounded font-medium">
+                            CURRENT
                           </span>
                         )}
                       </div>
-                      <p className="text-xs text-gray-400">
-                        Max: {pkg.maxInvestment} USDT
+                      <p className="text-xs text-gray-400 mt-0.5">
+                        Max Investment: {pkg.maxInvestment} USDT
                       </p>
                     </div>
-                    <div className="text-right ml-3">
-                      <p className={`
-                        text-base font-bold
-                        ${isCurrent ? 'text-neon-blue' : isUpgrade ? 'text-electric-purple' : 'text-gray-500'}
-                      `}>
-                        {pkg.fee}
+                    
+                    <div className="text-right">
+                      <p className={`font-bold ${
+                        isCurrent ? 'text-neon-blue' : isUpgrade ? 'text-green-400' : 'text-gray-500'
+                      }`}>
+                        ${pkg.fee}
                       </p>
-                      <p className="text-xs text-gray-400">USDT</p>
+                      {isUpgrade && (
+                        <p className="text-[10px] text-green-400/70">Upgrade</p>
+                      )}
                     </div>
                   </div>
                 </button>
@@ -193,10 +211,10 @@ export default function UpgradeButton() {
             })}
           </div>
 
-          <div className="p-2 bg-gray-900 border-t border-gray-700">
-            <p className="text-xs text-gray-400 text-center">
-              <i className="fas fa-info-circle mr-1"></i>
-              Upgrade to unlock higher investment limits
+          <div className="p-2.5 bg-gray-800/30 border-t border-gray-700/50">
+            <p className="text-[11px] text-gray-500 text-center flex items-center justify-center gap-1.5">
+              <i className="fas fa-info-circle"></i>
+              Higher levels unlock larger investments
             </p>
           </div>
         </div>
