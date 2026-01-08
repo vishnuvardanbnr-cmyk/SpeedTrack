@@ -28,30 +28,33 @@ export default function Home() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     
-    const refCode = searchParams.get('ref');
-    const refAddress = searchParams.get('address');
+    // Read URL params directly (not from hook) to ensure fresh values
+    const urlParams = new URLSearchParams(window.location.search);
+    const refCode = urlParams.get('ref');
+    const refAddress = urlParams.get('address');
+    
+    console.log('🔗 URL Analysis:');
+    console.log('  - Full URL:', window.location.href);
+    console.log('  - Search params:', window.location.search);
+    console.log('  - ref param:', refCode);
     
     // ALWAYS clear old referral codes on page load to prevent stale data
-    // Only the current URL param should be used
     localStorage.removeItem('speedtrack_referral_code');
     localStorage.removeItem('pendingReferralCode');
     
     if (refCode) {
-      console.log('Referral code detected in URL:', refCode);
-      // Set fresh referral code from URL only
+      console.log('✅ Referral code detected in URL:', refCode);
       localStorage.setItem('pendingReferralCode', refCode);
-      // Also set state to pass directly to modal (avoids timing issues)
       setReferralCodeFromUrl(refCode);
+      
+      // Auto-open registration modal
+      console.log('📝 Auto-opening registration modal with referral:', refCode);
+      setShowRegisterModal(true);
     }
     
     if (refAddress) {
       console.log('Referral address detected in URL:', refAddress);
       localStorage.setItem('pendingLeaderAddress', refAddress);
-    }
-    
-    if (refCode && !isCheckingStatus) {
-      console.log('Auto-opening registration modal with referral data');
-      setShowRegisterModal(true);
     }
   }, []);
 
