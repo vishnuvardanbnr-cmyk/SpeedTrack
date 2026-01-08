@@ -196,37 +196,38 @@ contract SpeedTrackViewer {
     // ============ INVESTMENT VIEWS ============
     
     function getActiveInvestment(address _user) external view returns (uint256) {
-        (,, uint256 activationLevel,,,
-         uint256 investedAmount, uint256 capitalReturned,,,,,) = speedTrack.getUser(_user);
-        if (activationLevel == 0) return 0;
+        (,,,,,uint256 investedAmount, uint256 capitalReturned,,,,,) = speedTrack.getUser(_user);
         if (capitalReturned >= investedAmount) return 0;
         return investedAmount - capitalReturned;
     }
     
     function getMaxInvestableAmount(address _user, uint256 _poolIndex) external view returns (uint256) {
-        uint256 totalPools = speedTrack.getTotalPools();
-        if (_poolIndex >= totalPools) return 0;
+        if (_poolIndex >= speedTrack.getTotalPools()) return 0;
         
-        (,, uint256 activationLevel,,,,,,,,bool isActivated, bool profileCompleted) = speedTrack.getUser(_user);
-        if (!isActivated || !profileCompleted || activationLevel == 0) return 0;
+        (,, uint256 activationLevel,,,,,,,,bool isActivated,) = speedTrack.getUser(_user);
+        if (!isActivated || activationLevel == 0) return 0;
         
+        return _calcMaxInvestable(_user, _poolIndex, activationLevel);
+    }
+    
+    function _calcMaxInvestable(address _user, uint256 _poolIndex, uint256 _level) internal view returns (uint256) {
         (uint256 poolSize, uint256 poolFilled,,,,) = speedTrack.getPoolInfo(_poolIndex);
-        
         if (poolFilled >= poolSize) return 0;
-        uint256 availableAmount = poolSize - poolFilled;
         
-        uint256 maxInvest = speedTrack.maxInvestments(activationLevel - 1) * speedTrack.DECIMALS();
-        uint256 userCurrentInPool = speedTrack.userPoolInvestment(_user, _poolIndex);
-        if (userCurrentInPool >= maxInvest) return 0;
-        uint256 levelLimit = maxInvest - userCurrentInPool;
-        if (availableAmount > levelLimit) availableAmount = levelLimit;
+        uint256 available = poolSize - poolFilled;
+        uint256 userInPool = speedTrack.userPoolInvestment(_user, _poolIndex);
         
-        uint256 maxPoolShare = (poolSize * 2000) / 10000;
-        if (userCurrentInPool >= maxPoolShare) return 0;
-        uint256 shareLimit = maxPoolShare - userCurrentInPool;
-        if (availableAmount > shareLimit) availableAmount = shareLimit;
+        uint256 maxInvest = speedTrack.maxInvestments(_level - 1) * speedTrack.DECIMALS();
+        if (userInPool >= maxInvest) return 0;
+        uint256 levelLimit = maxInvest - userInPool;
+        if (available > levelLimit) available = levelLimit;
         
-        return availableAmount;
+        uint256 maxShare = (poolSize * 2000) / 10000;
+        if (userInPool >= maxShare) return 0;
+        uint256 shareLimit = maxShare - userInPool;
+        if (available > shareLimit) available = shareLimit;
+        
+        return available;
     }
     
     function getPendingRefund(address _user, uint256 _poolIndex) external view returns (uint256) {
