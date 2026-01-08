@@ -957,6 +957,16 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
     function getPendingBonusCount() external view returns (uint256) { return pendingBonusEntries.length; }
     function getUserPendingBonusCount(address _user) external view returns (uint256) { return userPendingBonusIndices[_user].length; }
     function getUserPendingBonusIndexAt(address _user, uint256 _index) external view returns (uint256) { return userPendingBonusIndices[_user][_index]; }
+    
+    // Compact getters for Viewer (reduces stack depth)
+    function getUserActivationLevel(address _user) external view returns (uint256) { return users[_user].activationLevel; }
+    function getUserFlags(address _user) external view returns (bool isActivated, bool profileCompleted) { return (users[_user].isActivated, users[_user].profileCompleted); }
+    function getUserFinancials(address _user) external view returns (uint256 investedAmount, uint256 capitalReturned) { return (users[_user].investedAmount, users[_user].capitalReturned); }
+    function getPoolCore(uint256 _poolIndex) external view returns (uint256 size, uint256 filled) { return (pools[_poolIndex].size, pools[_poolIndex].currentFilled); }
+    function getPendingBonusEntry(uint256 _index) external view returns (uint256 investmentAmount, uint256 deadline, bool fulfilled) { 
+        PendingBonusEntry storage e = pendingBonusEntries[_index];
+        return (e.investmentAmount, e.deadline, e.fulfilled);
+    }
 
     // ============ ADMIN FUNCTIONS ============
     

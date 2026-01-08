@@ -20,18 +20,6 @@ interface ISpeedTrack {
     function userPoolInvestment(address user, uint256 poolIndex) external view returns (uint256);
     function bonusEligibleAmount(address user) external view returns (uint256);
     
-    function getPoolInfo(uint256 _poolIndex) external view returns (
-        uint256 size, uint256 currentFilled, bool isGlobal,
-        address poolOwner, uint256 unpaidCapital, uint256 queueLength
-    );
-    
-    function getUser(address _user) external view returns (
-        string memory name, string memory email, uint256 activationLevel,
-        address referrer, bool isRootLeader, uint256 investedAmount,
-        uint256 capitalReturned, uint256 virtualROIBalance, uint256 totalROIDistributed,
-        bool eligibleForGlobal, bool isActivated, bool profileCompleted
-    );
-    
     function getTotalPools() external view returns (uint256);
     function getVirtualBalance(address _user) external view returns (uint256);
     function getDirectReferralCount(address _user) external view returns (uint256);
@@ -47,12 +35,15 @@ interface ISpeedTrack {
     function getPoolInvestment(uint256 _poolIndex, address _investor) external view returns (uint256);
     function getBonusEligibleCount() external view returns (uint256);
     function getBonusEligibleUserAt(uint256 _index) external view returns (address);
-    function getPendingBonusCount() external view returns (uint256);
     function getUserPendingBonusCount(address _user) external view returns (uint256);
     function getUserPendingBonusIndexAt(address _user, uint256 _index) external view returns (uint256);
-    function pendingBonusEntries(uint256 index) external view returns (
-        address investor, uint256 investmentAmount, uint256 deadline, bool fulfilled
-    );
+    
+    // Compact getters (for reduced stack depth)
+    function getUserActivationLevel(address _user) external view returns (uint256);
+    function getUserFlags(address _user) external view returns (bool isActivated, bool profileCompleted);
+    function getUserFinancials(address _user) external view returns (uint256 investedAmount, uint256 capitalReturned);
+    function getPoolCore(uint256 _poolIndex) external view returns (uint256 size, uint256 filled);
+    function getPendingBonusEntry(uint256 _index) external view returns (uint256 investmentAmount, uint256 deadline, bool fulfilled);
 }
 
 contract SpeedTrackViewer {
@@ -76,7 +67,7 @@ contract SpeedTrackViewer {
     ) {
         poolIndex = speedTrack.currentGlobalPoolIndex();
         poolNumber = speedTrack.currentGlobalPoolNumber();
-        (size, filled,,,,) = speedTrack.getPoolInfo(poolIndex);
+        (size, filled) = speedTrack.getPoolCore(poolIndex);
     }
     
     // ============ ROOT LEADER POOL VIEWS ============
@@ -90,7 +81,7 @@ contract SpeedTrackViewer {
         poolCount = speedTrack.getRootLeaderPoolCount(_leader);
         if (poolCount > 0) {
             latestPoolIndex = speedTrack.getRootLeaderPoolAt(_leader, poolCount - 1);
-            (latestPoolSize, latestPoolFilled,,,,) = speedTrack.getPoolInfo(latestPoolIndex);
+            (latestPoolSize, latestPoolFilled) = speedTrack.getPoolCore(latestPoolIndex);
         }
     }
     
@@ -196,7 +187,7 @@ contract SpeedTrackViewer {
     // ============ INVESTMENT VIEWS ============
     
     function getActiveInvestment(address _user) external view returns (uint256) {
-        (,,,,,uint256 investedAmount, uint256 capitalReturned,,,,,) = speedTrack.getUser(_user);
+        (uint256 investedAmount, uint256 capitalReturned) = speedTrack.getUserFinancials(_user);
         if (capitalReturned >= investedAmount) return 0;
         return investedAmount - capitalReturned;
     }
@@ -204,14 +195,15 @@ contract SpeedTrackViewer {
     function getMaxInvestableAmount(address _user, uint256 _poolIndex) external view returns (uint256) {
         if (_poolIndex >= speedTrack.getTotalPools()) return 0;
         
-        (,, uint256 activationLevel,,,,,,,,bool isActivated,) = speedTrack.getUser(_user);
+        (bool isActivated,) = speedTrack.getUserFlags(_user);
+        uint256 activationLevel = speedTrack.getUserActivationLevel(_user);
         if (!isActivated || activationLevel == 0) return 0;
         
         return _calcMaxInvestable(_user, _poolIndex, activationLevel);
     }
     
     function _calcMaxInvestable(address _user, uint256 _poolIndex, uint256 _level) internal view returns (uint256) {
-        (uint256 poolSize, uint256 poolFilled,,,,) = speedTrack.getPoolInfo(_poolIndex);
+        (uint256 poolSize, uint256 poolFilled) = speedTrack.getPoolCore(_poolIndex);
         if (poolFilled >= poolSize) return 0;
         
         uint256 available = poolSize - poolFilled;
@@ -276,7 +268,7 @@ contract SpeedTrackViewer {
         
         for (uint256 i = 0; i < count; i++) {
             uint256 entryIndex = speedTrack.getUserPendingBonusIndexAt(_user, i);
-            (, investmentAmounts[i], deadlines[i], fulfilled[i]) = speedTrack.pendingBonusEntries(entryIndex);
+            (investmentAmounts[i], deadlines[i], fulfilled[i]) = speedTrack.getPendingBonusEntry(entryIndex);
         }
     }
     
