@@ -1,5 +1,5 @@
 import { ethers } from 'ethers';
-import { getSpeedTrackReadOnly } from './contracts';
+import { getSpeedTrackReadOnly, getSpeedTrackViewerReadOnly } from './contracts';
 import { USDT_DECIMALS } from './config';
 
 export interface DirectReferral {
@@ -52,9 +52,10 @@ export async function getDirectReferralsDetailed(
         
         // Use getUser function which returns all user data
         try {
+          const viewer = await getSpeedTrackViewerReadOnly();
           const [user, referralCode] = await Promise.all([
             contract.getUser(referralAddress),
-            contract.getReferralCode(referralAddress).catch(() => '')
+            viewer.getReferralCode(referralAddress).catch(() => '')
           ]);
           
           referrals.push({

@@ -119,34 +119,26 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
     mapping(address => uint256) public rootLeaderLastRefundablePool;
     mapping(uint256 => address) public poolToRootLeader;
     
-    // Virtual Wallet Balance - user's internal USDT balance
     mapping(address => uint256) public virtualBalance;
-    uint256 public constant WITHDRAW_FEE_PCT = 1000; // 10% service charge
+    uint256 public constant WITHDRAW_FEE_PCT = 1000;
     
-    // Global pool tracking - separate numbering for user display
-    uint256 public currentGlobalPoolNumber;  // User-facing: Global Pool 1, 2, 3...
-    mapping(uint256 => uint256) public globalPoolNumber;  // poolIndex => globalNumber (1-indexed)
-    mapping(uint256 => uint256) public previousGlobalPoolIndex;  // poolIndex => previous global pool index
-    uint256 public constant NO_POOL = type(uint256).max;  // Sentinel for "no pool assigned"
+    uint256 public currentGlobalPoolNumber;
+    mapping(uint256 => uint256) public globalPoolNumber;
+    mapping(uint256 => uint256) public previousGlobalPoolIndex;
+    uint256 public constant NO_POOL = type(uint256).max;
     
-    // Track whether root leader's personal pool has been bridged (paid from first global investment)
     mapping(address => bool) public rootLeaderPersonalPoolBridged;
 
     string public constant ADMIN_REFERRAL_CODE = "ADMIN2025";
 
-    // Root leader codes (original - kept for backwards compatibility)
     mapping(string => address) public referralCodeToLeader;
     mapping(address => string) public leaderToReferralCode;
-    
-    // NEW: All user codes (includes both root leaders and regular users)
     mapping(string => address) public referralCodeToUser;
     mapping(address => string) public userToReferralCode;
     
-    uint256 private _randomNonce;  // For random number generation
-    mapping(uint256 => bool) public usedReferralCodes;  // Track used codes to prevent duplicates
+    uint256 private _randomNonce;
+    mapping(uint256 => bool) public usedReferralCodes;
     mapping(address => uint256) public rootLeaderPoolCount;
-    
-    // Per-pool investment tracking (user => poolIndex => amount invested in that pool)
     mapping(address => mapping(uint256 => uint256)) public userPoolInvestment;
 
     event SponsorRegistered(address indexed user, address indexed referrer, ReferralType refType, string referralCode);
@@ -172,30 +164,27 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
     event WalletWithdraw(address indexed user, uint256 amount, uint256 fee, uint256 netAmount);
     event VirtualBalanceCredited(address indexed user, uint256 amount, string reason);
 
-    // ============ BONUS POOL STRUCTURES ============
     struct PendingBonusEntry {
         address investor;
         uint256 investmentAmount;
-        uint256 deadline;           // timestamp when eligibility expires
-        bool fulfilled;             // true if direct team investment matched
+        uint256 deadline;
+        bool fulfilled;
     }
     
-    // Bonus Pool State
-    uint256 public bonusPoolBalance;                              // Total USDT in bonus pool
-    PendingBonusEntry[] public pendingBonusEntries;              // All pending entries waiting for team investment
-    mapping(address => uint256[]) public userPendingBonusIndices; // User's pending entry indices
+    uint256 public bonusPoolBalance;
+    PendingBonusEntry[] public pendingBonusEntries;
+    mapping(address => uint256[]) public userPendingBonusIndices;
     
-    // Eligible users ready for distribution
-    address[] public bonusEligibleUsers;                          // List of eligible users
-    mapping(address => uint256) public bonusEligibleAmount;       // User => total eligible amount
-    mapping(address => bool) public isInBonusEligibleList;        // Quick lookup
+    address[] public bonusEligibleUsers;
+    mapping(address => uint256) public bonusEligibleAmount;
+    mapping(address => bool) public isInBonusEligibleList;
 
-    uint256 public constant LEVEL_INCOME_PCT = 1600;   // Updated to 16%
+    uint256 public constant LEVEL_INCOME_PCT = 1600;
     uint256 public constant REWARD_PCT = 500;
     uint256 public constant CAPITAL_RETURN_PCT = 3333;
     uint256 public constant ST_LIQUIDITY_PCT = 1667;
-    uint256 public constant RESERVE_PCT = 2500;       // Updated to 25%
-    uint256 public constant BONUS_POOL_PCT = 400;    // New 4% Bonus Pool
+    uint256 public constant RESERVE_PCT = 2500;
+    uint256 public constant BONUS_POOL_PCT = 400;
     uint256 public constant DAILY_ROI_PCT = 30;
     uint256 public constant BONUS_ELIGIBILITY_WINDOW = 24 hours;
 
@@ -216,9 +205,6 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
 
         activationFees = [10, 20, 30, 50, 100];
         maxInvestments = [500, 1000, 2000, 5000, 10000];
-        // Level percentages (of the 16% level income):
-        // L1: 7%, L2: 3%, L3: 1%, L4: 1%, L5-12: 0.5% each
-        // Stored as basis points of 16%: 7/16=4375, 3/16=1875, 1/16=625, 0.5/16=312.5 (use 313)
         levelPercents = [4375, 1875, 625, 625, 313, 313, 313, 313, 313, 313, 313, 312];
         _randomNonce = 1;
 
@@ -245,7 +231,6 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
         });
         emit Activated(msg.sender, 5);
 
-        // Initialize owner's refundable pool tracker with sentinel
         rootLeaderLastRefundablePool[msg.sender] = NO_POOL;
 
         pools.push();
@@ -255,10 +240,9 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
         p0.owner = address(0);
         currentGlobalPoolIndex = 0;
         
-        // Initialize global pool numbering
         currentGlobalPoolNumber = 1;
-        globalPoolNumber[0] = 1;  // Pool index 0 is Global Pool #1
-        previousGlobalPoolIndex[0] = NO_POOL;  // First global pool has no previous
+        globalPoolNumber[0] = 1;
+        previousGlobalPoolIndex[0] = NO_POOL;
         
         emit PoolOpened(0, p0.size, true, address(0));
     }
@@ -297,14 +281,12 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
             directReferrals[owner()].push(msg.sender);
             _updateLevelCounts(owner());
 
-            // Initialize root leader's refundable pool tracker with sentinel
             rootLeaderLastRefundablePool[msg.sender] = NO_POOL;
 
             _generateReferralCode(msg.sender, true);
             emit SponsorRegistered(msg.sender, owner(), ReferralType.Admin, _referralCode);
             _createPersonalPool(msg.sender);
         } else {
-            // UPDATED: Check both leader codes AND user codes
             address referrer = _resolveReferralCode(_referralCode);
             if (referrer == address(0)) revert InvalidReferralCode();
             if (referrer == msg.sender) revert CannotReferSelf();
@@ -335,23 +317,18 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
             directReferrals[referrer].push(msg.sender);
             _updateLevelCounts(referrer);
 
-            // NEW: Generate referral code for regular user too!
             _generateReferralCode(msg.sender, false);
             
             emit SponsorRegistered(msg.sender, referrer, ReferralType.Leader, _referralCode);
         }
     }
 
-    // NEW: Resolve referral code from both leader and user mappings
     function _resolveReferralCode(string memory _code) internal view returns (address) {
         address leader = referralCodeToLeader[_code];
-        if (leader != address(0)) {
-            return leader;
-        }
+        if (leader != address(0)) return leader;
         return referralCodeToUser[_code];
     }
 
-    // UPDATED: Generate referral code with random 6-9 digit number
     function _generateReferralCode(address _user, bool _isRootLeader) internal {
         uint256 randomCode = _generateUniqueRandomCode();
         string memory code = string(abi.encodePacked("ST", _uint2str(randomCode)));
@@ -367,14 +344,11 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
         emit ReferralCodeGenerated(_user, code, _isRootLeader);
     }
     
-    // Generate unique random 6-9 digit number
     function _generateUniqueRandomCode() internal returns (uint256) {
         uint256 randomCode;
-        uint256 attempts = 0;
-        uint256 maxAttempts = 100;  // Prevent infinite loop
+        uint256 attempts;
         
         do {
-            // Generate pseudo-random number using multiple sources of entropy
             randomCode = uint256(keccak256(abi.encodePacked(
                 block.timestamp,
                 block.prevrandao,
@@ -382,36 +356,13 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
                 _randomNonce,
                 blockhash(block.number - 1)
             )));
-            
-            // Ensure 6-9 digits (100000 to 999999999)
-            // First get a number in range 0-899999999, then add 100000
             randomCode = (randomCode % 899900000) + 100000;
-            
             _randomNonce++;
             attempts++;
-        } while (usedReferralCodes[randomCode] && attempts < maxAttempts);
+        } while (usedReferralCodes[randomCode] && attempts < 100);
         
-        // Mark as used
         usedReferralCodes[randomCode] = true;
-        
         return randomCode;
-    }
-
-    // NEW: Get referral code for ANY user
-    function getUserReferralCode(address _user) external view returns (string memory) {
-        return userToReferralCode[_user];
-    }
-
-    function getReferralCode(address _leader) external view returns (string memory) {
-        if (bytes(userToReferralCode[_leader]).length > 0) {
-            return userToReferralCode[_leader];
-        }
-        return leaderToReferralCode[_leader];
-    }
-
-    // NEW: Get address from any referral code (expects uppercase input)
-    function getAddressFromReferralCode(string memory _code) external view returns (address) {
-        return _resolveReferralCode(_code);
     }
 
     function _updateLevelCounts(address _directReferrer) internal {
@@ -423,45 +374,16 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
         }
     }
 
-    function getDirectReferralCount(address _user) external view returns (uint256) {
-        return directReferrals[_user].length;
-    }
-    
-    function getDirectReferrals(address _user) external view returns (address[] memory) {
-        return directReferrals[_user];
-    }
-    
-    function getLevelCounts(address _user) external view returns (uint256[12] memory) {
-        return levelTeamCount[_user];
-    }
-    
-    function getTotalTeamSize(address _user) external view returns (uint256) {
-        return totalTeamSize[_user];
-    }
-    
-    function getLevelIncomes(address _user) external view returns (uint256[12] memory) {
-        return levelIncome[_user];
-    }
-    
-    function getTotalLevelIncome(address _user) external view returns (uint256) {
-        return totalLevelIncomeEarned[_user];
-    }
-
     function _uint2str(uint256 _i) internal pure returns (string memory) {
         if (_i == 0) return "0";
         uint256 j = _i;
         uint256 length;
-        while (j != 0) {
-            length++;
-            j /= 10;
-        }
+        while (j != 0) { length++; j /= 10; }
         bytes memory bstr = new bytes(length);
         uint256 k = length;
         while (_i != 0) {
             k = k - 1;
-            uint8 temp = (48 + uint8(_i - _i / 10 * 10));
-            bytes1 b1 = bytes1(temp);
-            bstr[k] = b1;
+            bstr[k] = bytes1(uint8(48 + _i % 10));
             _i /= 10;
         }
         return string(bstr);
@@ -469,20 +391,12 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
 
     function findRootLeader(address _user) public view returns (address) {
         address current = _user;
-        uint256 maxDepth = 100;
-        
-        for (uint256 i = 0; i < maxDepth; i++) {
-            if (users[current].isRootLeader) {
-                return current;
-            }
-            
+        for (uint256 i = 0; i < 100; i++) {
+            if (users[current].isRootLeader) return current;
             address referrer = users[current].referrer;
-            if (referrer == address(0)) {
-                return address(0);
-            }
+            if (referrer == address(0)) return address(0);
             current = referrer;
         }
-        
         return address(0);
     }
 
@@ -524,7 +438,6 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
     }
 
     function invest(uint256 _poolIndex, uint256 _amount) external nonReentrant {
-        // Calculate actual investable amount (capped to available limits)
         uint256 actualAmount = _calculateInvestableAmount(_poolIndex, _amount);
         if (actualAmount == 0) revert AmountZero();
         
@@ -541,22 +454,19 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
         Pool storage pool = pools[_poolIndex];
         uint256 availableAmount = _amount;
         
-        // Cap 1: Available space in pool
         if (pool.currentFilled < pool.size) {
             uint256 poolSpace = pool.size - pool.currentFilled;
             if (availableAmount > poolSpace) availableAmount = poolSpace;
         } else {
-            return 0; // Pool is full
+            return 0;
         }
         
-        // Cap 2: Per-pool investment limit based on activation level
         uint256 maxInvest = maxInvestments[users[msg.sender].activationLevel - 1] * DECIMALS;
         uint256 userCurrentInPool = userPoolInvestment[msg.sender][_poolIndex];
         if (userCurrentInPool >= maxInvest) return 0;
         uint256 levelLimit = maxInvest - userCurrentInPool;
         if (availableAmount > levelLimit) availableAmount = levelLimit;
         
-        // Cap 3: 20% pool share limit
         uint256 maxPoolShare = (pool.size * 2000) / 10000;
         if (userCurrentInPool >= maxPoolShare) return 0;
         uint256 shareLimit = maxPoolShare - userCurrentInPool;
@@ -580,7 +490,6 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
     }
     
     function _processInvestment(uint256 _poolIndex, uint256 _amount) internal {
-        // Deduct from virtual balance instead of direct transfer
         if (virtualBalance[msg.sender] < _amount) revert InsufficientVirtualBalance();
         virtualBalance[msg.sender] -= _amount;
         
@@ -591,27 +500,20 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
     function _distributeInvestmentPortions(uint256 _poolIndex, uint256 _amount) internal {
         _distributeLevelIncomeInstant(msg.sender, (_amount * LEVEL_INCOME_PCT) / 10000);
         
-        {
-            uint256 rewardAmt = (_amount * REWARD_PCT) / 10000;
-            if (rewardAmt > 0) {
-                usdtToken.safeTransfer(rewardWallet, rewardAmt);
-                users[msg.sender].rewardPoints += rewardAmt / DECIMALS;
-                emit RewardPointsAdded(msg.sender, rewardAmt / DECIMALS);
-            }
+        uint256 rewardAmt = (_amount * REWARD_PCT) / 10000;
+        if (rewardAmt > 0) {
+            usdtToken.safeTransfer(rewardWallet, rewardAmt);
+            users[msg.sender].rewardPoints += rewardAmt / DECIMALS;
+            emit RewardPointsAdded(msg.sender, rewardAmt / DECIMALS);
         }
         
-        {
-            uint256 reserveAmt = (_amount * RESERVE_PCT) / 10000;
-            if (reserveAmt > 0) usdtToken.safeTransfer(reserveWallet, reserveAmt);
-        }
+        uint256 reserveAmt = (_amount * RESERVE_PCT) / 10000;
+        if (reserveAmt > 0) usdtToken.safeTransfer(reserveWallet, reserveAmt);
         
-        // Bonus Pool contribution (4%) - stays in contract
-        {
-            uint256 bonusAmt = (_amount * BONUS_POOL_PCT) / 10000;
-            if (bonusAmt > 0) {
-                bonusPoolBalance += bonusAmt;
-                emit BonusPoolContribution(bonusAmt, bonusPoolBalance);
-            }
+        uint256 bonusAmt = (_amount * BONUS_POOL_PCT) / 10000;
+        if (bonusAmt > 0) {
+            bonusPoolBalance += bonusAmt;
+            emit BonusPoolContribution(bonusAmt, bonusPoolBalance);
         }
         
         uint256 targetPool = NO_POOL;
@@ -620,20 +522,15 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
         if (pools[_poolIndex].isGlobal) {
             address investorRootLeader = findRootLeader(msg.sender);
             
-            // Step 1: Check if this root leader's personal pool needs bridging (FIRST global investment for this lineage)
-            // Each root leader gets their personal pool bridged exactly once when their team first enters global pools
             if (investorRootLeader != address(0) && !rootLeaderPersonalPoolBridged[investorRootLeader]) {
                 uint256 personalPool = rootLeaderLastRefundablePool[investorRootLeader];
                 if (personalPool != NO_POOL && !pools[personalPool].isGlobal && pools[personalPool].unpaidCapital > 0) {
                     targetPool = personalPool;
                     hasTarget = true;
-                    // Mark this root leader as bridged - subsequent global investments will use global chain
                     rootLeaderPersonalPoolBridged[investorRootLeader] = true;
                 }
             }
             
-            // Step 2: If no bridge needed, use the global pool chain
-            // Global Pool N rewards go to Global Pool N-1
             if (!hasTarget) {
                 uint256 prevGlobalPool = previousGlobalPoolIndex[_poolIndex];
                 while (prevGlobalPool != NO_POOL) {
@@ -646,7 +543,6 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
                 }
             }
         } else {
-            // Personal pool: check root leader's last refundable pool
             address rootLeader = poolToRootLeader[_poolIndex];
             if (rootLeader != address(0)) {
                 uint256 rootLeaderPool = rootLeaderLastRefundablePool[rootLeader];
@@ -655,7 +551,6 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
                     hasTarget = true;
                 }
             }
-            // Fallback: previous pool in array if it's the same root leader's pool
             if (!hasTarget && _poolIndex > 0) {
                 uint256 prevIdx = _poolIndex - 1;
                 if (!pools[prevIdx].isGlobal && poolToRootLeader[prevIdx] == poolToRootLeader[_poolIndex] && pools[prevIdx].unpaidCapital > 0) {
@@ -686,7 +581,7 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
         pool.currentFilled += _amount;
         
         users[msg.sender].investedAmount += _amount;
-        userPoolInvestment[msg.sender][_poolIndex] += _amount;  // Track per-pool investment for limit
+        userPoolInvestment[msg.sender][_poolIndex] += _amount;
         if (users[msg.sender].lastROIDistributed == 0) {
             users[msg.sender].lastROIDistributed = block.timestamp / 1 days;
         }
@@ -694,10 +589,7 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
         _addTxRecord(msg.sender, _amount, TxType.Investment, _poolIndex, 0);
         emit InvestmentMade(msg.sender, _poolIndex, _amount);
         
-        // Bonus Pool Logic: Create pending entry for this investor
         _createPendingBonusEntry(msg.sender, _amount);
-        
-        // Bonus Pool Logic: Check if this investment fulfills any pending entries from referrer
         _checkAndFulfillBonusEligibility(msg.sender, _amount);
         
         if (pool.currentFilled >= pool.size) {
@@ -705,44 +597,32 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
         }
     }
     
-    // ============ BONUS POOL FUNCTIONS ============
-    
     function _createPendingBonusEntry(address _investor, uint256 _amount) internal {
-        uint256 deadline = block.timestamp + BONUS_ELIGIBILITY_WINDOW;
-        
-        PendingBonusEntry memory entry = PendingBonusEntry({
+        pendingBonusEntries.push(PendingBonusEntry({
             investor: _investor,
             investmentAmount: _amount,
-            deadline: deadline,
+            deadline: block.timestamp + BONUS_ELIGIBILITY_WINDOW,
             fulfilled: false
-        });
-        
-        pendingBonusEntries.push(entry);
+        }));
         userPendingBonusIndices[_investor].push(pendingBonusEntries.length - 1);
         
-        emit BonusEligibilityPending(_investor, _amount, deadline);
+        emit BonusEligibilityPending(_investor, _amount, block.timestamp + BONUS_ELIGIBILITY_WINDOW);
     }
     
     function _checkAndFulfillBonusEligibility(address _investor, uint256 _investmentAmount) internal {
-        // Get the referrer of this investor (their sponsor)
         address referrer = users[_investor].referrer;
         if (referrer == address(0)) return;
         
-        // Check all pending entries for the referrer
         uint256[] storage pendingIndices = userPendingBonusIndices[referrer];
         
         for (uint256 i = 0; i < pendingIndices.length; i++) {
             uint256 entryIndex = pendingIndices[i];
             PendingBonusEntry storage entry = pendingBonusEntries[entryIndex];
             
-            // Skip if already fulfilled or expired
             if (entry.fulfilled || block.timestamp > entry.deadline) continue;
             
-            // Check if this investment meets the requirement (>= investment amount)
             if (_investmentAmount >= entry.investmentAmount) {
                 entry.fulfilled = true;
-                
-                // Add to eligible list with up to 100% of their investment
                 uint256 eligibleReward = entry.investmentAmount;
                 
                 if (!isInBonusEligibleList[referrer]) {
@@ -756,103 +636,40 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
         }
     }
     
-    // Admin function to distribute bonus pool equally to all eligible users
     function distributeBonusPool() external onlyOwner nonReentrant {
         uint256 eligibleCount = bonusEligibleUsers.length;
         require(eligibleCount > 0, "No eligible users");
         require(bonusPoolBalance > 0, "Bonus pool empty");
         
-        // Calculate total eligible amount
         uint256 totalEligibleAmount = 0;
         for (uint256 i = 0; i < eligibleCount; i++) {
             totalEligibleAmount += bonusEligibleAmount[bonusEligibleUsers[i]];
         }
         
-        // Distribute proportionally based on eligible amount, capped by pool balance
         uint256 distributionAmount = bonusPoolBalance < totalEligibleAmount ? bonusPoolBalance : totalEligibleAmount;
         uint256 distributed = 0;
         
         for (uint256 i = 0; i < eligibleCount; i++) {
             address user = bonusEligibleUsers[i];
             uint256 userEligible = bonusEligibleAmount[user];
-            
-            // Calculate user's share proportionally
             uint256 userShare = (userEligible * distributionAmount) / totalEligibleAmount;
             
-            // Cap at 100% of their eligible amount
-            if (userShare > userEligible) {
-                userShare = userEligible;
-            }
+            if (userShare > userEligible) userShare = userEligible;
             
             if (userShare > 0) {
-                // Credit to virtual balance instead of direct transfer
                 _creditVirtualBalance(user, userShare, "BonusPool");
                 distributed += userShare;
                 emit BonusReceived(user, userShare);
             }
             
-            // Reset user's eligible amount
             bonusEligibleAmount[user] = 0;
             isInBonusEligibleList[user] = false;
         }
         
-        // Update bonus pool balance
         bonusPoolBalance -= distributed;
-        
-        // Clear eligible users array
         delete bonusEligibleUsers;
         
         emit BonusPoolDistributed(distributed, eligibleCount);
-    }
-    
-    // View function to get bonus pool info
-    function getBonusPoolInfo() external view returns (
-        uint256 balance,
-        uint256 eligibleUserCount,
-        uint256 totalEligibleAmount
-    ) {
-        balance = bonusPoolBalance;
-        eligibleUserCount = bonusEligibleUsers.length;
-        
-        for (uint256 i = 0; i < bonusEligibleUsers.length; i++) {
-            totalEligibleAmount += bonusEligibleAmount[bonusEligibleUsers[i]];
-        }
-    }
-    
-    // View function to get eligible users list with amounts
-    function getBonusEligibleUsers() external view returns (
-        address[] memory users_,
-        uint256[] memory amounts
-    ) {
-        uint256 count = bonusEligibleUsers.length;
-        users_ = new address[](count);
-        amounts = new uint256[](count);
-        
-        for (uint256 i = 0; i < count; i++) {
-            users_[i] = bonusEligibleUsers[i];
-            amounts[i] = bonusEligibleAmount[bonusEligibleUsers[i]];
-        }
-    }
-    
-    // View function to get user's pending bonus entries
-    function getUserPendingBonusEntries(address _user) external view returns (
-        uint256[] memory investmentAmounts,
-        uint256[] memory deadlines,
-        bool[] memory fulfilled
-    ) {
-        uint256[] storage indices = userPendingBonusIndices[_user];
-        uint256 count = indices.length;
-        
-        investmentAmounts = new uint256[](count);
-        deadlines = new uint256[](count);
-        fulfilled = new bool[](count);
-        
-        for (uint256 i = 0; i < count; i++) {
-            PendingBonusEntry storage entry = pendingBonusEntries[indices[i]];
-            investmentAmounts[i] = entry.investmentAmount;
-            deadlines[i] = entry.deadline;
-            fulfilled[i] = entry.fulfilled;
-        }
     }
 
     function distributeVirtualROI(address[] calldata _users, uint256[] calldata _amounts) external onlyOwner {
@@ -874,7 +691,6 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
         if (user.virtualROIBalance == 0) revert NoROI();
         uint256 amount = user.virtualROIBalance;
         user.virtualROIBalance = 0;
-        // Credit to virtual wallet balance instead of direct transfer
         _creditVirtualBalance(msg.sender, amount, "ROIClaim");
         _addTxRecord(msg.sender, amount, TxType.ROIClaim, 0, 0);
         emit ROIClaimed(msg.sender, amount, block.timestamp);
@@ -885,13 +701,10 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
         for (uint256 lvl = 0; lvl < levelPercents.length && upline != address(0); lvl++) {
             uint256 amt = (_amount * levelPercents[lvl]) / 10000;
             if (amt > 0) {
-                // Credit to virtual balance instead of direct transfer
                 _creditVirtualBalance(upline, amt, "LevelIncome");
                 _addTxRecord(upline, amt, TxType.LevelIncome, 0, lvl + 1);
-                
                 levelIncome[upline][lvl] += amt;
                 totalLevelIncomeEarned[upline] += amt;
-                
                 emit LevelIncomeDistributed(upline, amt, lvl + 1);
             }
             upline = users[upline].referrer;
@@ -915,10 +728,7 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
             uint256 stillOwed = user.investedAmount > user.capitalReturned ? 
                                 user.investedAmount - user.capitalReturned : 0;
             
-            if (stillOwed == 0 || owed == 0) {
-                qIdx++;
-                continue;
-            }
+            if (stillOwed == 0 || owed == 0) { qIdx++; continue; }
             
             uint256 payable_ = stillOwed < remaining ? stillOwed : remaining;
             if (payable_ > owed) payable_ = owed;
@@ -932,7 +742,6 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
                 user.roiDeductionApplied += roiDeduction;
             }
             
-            // Credit to virtual balance instead of direct transfer
             _creditVirtualBalance(investor, payable_, "CapitalReturn");
             user.capitalReturned += payable_;
             pools[_prevPoolIndex].investments[investor] -= payable_;
@@ -957,7 +766,6 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
     function _updateRootLeaderRefundablePool(uint256 _exhaustedPoolIndex) internal {
         address rootLeader = poolToRootLeader[_exhaustedPoolIndex];
         if (rootLeader == address(0)) return;
-        
         if (rootLeaderLastRefundablePool[rootLeader] != _exhaustedPoolIndex) return;
         
         uint256[] storage leaderPools = rootLeaderPools[rootLeader];
@@ -1025,8 +833,6 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
             address poolOwner = pool.owner;
             if (users[poolOwner].isRootLeader) {
                 rootLeaderPoolCount[poolOwner]++;
-                
-                // FIX: Increment currentPersonalPoolIdx so Root Leader can invest in the next pool
                 users[poolOwner].currentPersonalPoolIdx++;
                 
                 if (rootLeaderPoolCount[poolOwner] >= PERSONAL_POOLS_LIMIT && !users[poolOwner].eligibleForGlobal) {
@@ -1051,10 +857,9 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
         newPool.isGlobal = true;
         newPool.owner = address(0);
         
-        // Update global pool numbering
         currentGlobalPoolNumber++;
         globalPoolNumber[newIdx] = currentGlobalPoolNumber;
-        previousGlobalPoolIndex[newIdx] = prevPoolIndex;  // Link to previous global pool
+        previousGlobalPoolIndex[newIdx] = prevPoolIndex;
         
         currentGlobalPoolIndex = newIdx;
 
@@ -1084,15 +889,13 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
 
     function isDownlineOrSelf(address _rootLeader, address _user) public view returns (bool) {
         if (_user == _rootLeader) return true;
-        address userRootLeader = findRootLeader(_user);
-        return userRootLeader == _rootLeader;
+        return findRootLeader(_user) == _rootLeader;
     }
 
     function isEligibleForGlobal(address _user) public view returns (bool) {
         if (users[_user].eligibleForGlobal) return true;
         address rootLeader = findRootLeader(_user);
-        if (rootLeader != address(0) && users[rootLeader].eligibleForGlobal) return true;
-        return false;
+        return rootLeader != address(0) && users[rootLeader].eligibleForGlobal;
     }
 
     function _addTxRecord(address _user, uint256 _amount, TxType _type, uint256 _pool, uint256 _level) internal {
@@ -1105,19 +908,13 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
         }));
     }
 
+    // ============ MINIMAL VIEW FUNCTIONS (for Viewer contract) ============
+    
     function getUser(address _user) external view returns (
-        string memory name,
-        string memory email,
-        uint256 activationLevel,
-        address referrer,
-        bool isRootLeader,
-        uint256 investedAmount,
-        uint256 capitalReturned,
-        uint256 virtualROIBalance,
-        uint256 totalROIDistributed,
-        bool eligibleForGlobal,
-        bool isActivated,
-        bool profileCompleted
+        string memory name, string memory email, uint256 activationLevel,
+        address referrer, bool isRootLeader, uint256 investedAmount,
+        uint256 capitalReturned, uint256 virtualROIBalance, uint256 totalROIDistributed,
+        bool eligibleForGlobal, bool isActivated, bool profileCompleted
     ) {
         User storage u = users[_user];
         return (u.name, u.email, u.activationLevel, u.referrer, u.isRootLeader,
@@ -1126,152 +923,80 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
     }
 
     function getUserProfile(address _user) external view returns (
-        string memory name,
-        string memory email,
-        string memory countryCode,
-        string memory mobileNumber
+        string memory name, string memory email, string memory countryCode, string memory mobileNumber
     ) {
         User storage u = users[_user];
         return (u.name, u.email, u.countryCode, u.mobileNumber);
     }
 
-    function getActiveInvestment(address _user) external view returns (uint256) {
-        User storage user = users[_user];
-        if (user.capitalReturned >= user.investedAmount) return 0;
-        return user.investedAmount - user.capitalReturned;
-    }
-
-    function getMaxInvestableAmount(address _user, uint256 _poolIndex) external view returns (uint256) {
-        if (_poolIndex >= pools.length) return 0;
-        User storage user = users[_user];
-        if (!user.isActivated || !user.profileCompleted || user.activationLevel == 0) return 0;
-        
-        Pool storage pool = pools[_poolIndex];
-        
-        // Check pool space
-        if (pool.currentFilled >= pool.size) return 0;
-        uint256 availableAmount = pool.size - pool.currentFilled;
-        
-        // Check activation level limit
-        uint256 maxInvest = maxInvestments[user.activationLevel - 1] * DECIMALS;
-        uint256 userCurrentInPool = userPoolInvestment[_user][_poolIndex];
-        if (userCurrentInPool >= maxInvest) return 0;
-        uint256 levelLimit = maxInvest - userCurrentInPool;
-        if (availableAmount > levelLimit) availableAmount = levelLimit;
-        
-        // Check 20% pool share limit
-        uint256 maxPoolShare = (pool.size * 2000) / 10000;
-        if (userCurrentInPool >= maxPoolShare) return 0;
-        uint256 shareLimit = maxPoolShare - userCurrentInPool;
-        if (availableAmount > shareLimit) availableAmount = shareLimit;
-        
-        return availableAmount;
-    }
-
     function getPoolInfo(uint256 _poolIndex) external view returns (
-        uint256 size,
-        uint256 currentFilled,
-        bool isGlobal,
-        address poolOwner,
-        uint256 unpaidCapital,
-        uint256 queueLength
+        uint256 size, uint256 currentFilled, bool isGlobal,
+        address poolOwner, uint256 unpaidCapital, uint256 queueLength
     ) {
         if (_poolIndex >= pools.length) revert InvalidPool();
         Pool storage p = pools[_poolIndex];
         return (p.size, p.currentFilled, p.isGlobal, p.owner, p.unpaidCapital, p.refundQueue.length);
     }
     
-    function getGlobalPoolNumberByIndex(uint256 _poolIndex) external view returns (uint256) {
-        return globalPoolNumber[_poolIndex];
+    function getTotalPools() external view returns (uint256) { return pools.length; }
+    function getVirtualBalance(address _user) external view returns (uint256) { return virtualBalance[_user]; }
+    function getDirectReferralCount(address _user) external view returns (uint256) { return directReferrals[_user].length; }
+    function getDirectReferralAt(address _user, uint256 _index) external view returns (address) { return directReferrals[_user][_index]; }
+    function getLevelTeamCountAt(address _user, uint256 _level) external view returns (uint256) { return levelTeamCount[_user][_level]; }
+    function getLevelIncomeAt(address _user, uint256 _level) external view returns (uint256) { return levelIncome[_user][_level]; }
+    function getUserTxRecordCount(address _user) external view returns (uint256) { return userTxRecords[_user].length; }
+    function getUserTxRecordAt(address _user, uint256 _index) external view returns (uint256 amount, uint256 timestamp, TxType txType, uint256 poolIndex, uint256 level) {
+        TxRecord storage r = userTxRecords[_user][_index];
+        return (r.amount, r.timestamp, r.txType, r.poolIndex, r.level);
     }
+    function getRootLeaderPoolAt(address _leader, uint256 _index) external view returns (uint256) { return rootLeaderPools[_leader][_index]; }
+    function getRootLeaderPoolCount(address _leader) external view returns (uint256) { return rootLeaderPools[_leader].length; }
+    function getPoolInvestment(uint256 _poolIndex, address _investor) external view returns (uint256) { return pools[_poolIndex].investments[_investor]; }
+    function getBonusEligibleCount() external view returns (uint256) { return bonusEligibleUsers.length; }
+    function getBonusEligibleUserAt(uint256 _index) external view returns (address) { return bonusEligibleUsers[_index]; }
+    function getPendingBonusCount() external view returns (uint256) { return pendingBonusEntries.length; }
+    function getUserPendingBonusCount(address _user) external view returns (uint256) { return userPendingBonusIndices[_user].length; }
+    function getUserPendingBonusIndexAt(address _user, uint256 _index) external view returns (uint256) { return userPendingBonusIndices[_user][_index]; }
 
-    function getPendingRefund(address _user, uint256 _poolIndex) external view returns (uint256) {
-        if (_poolIndex >= pools.length) revert InvalidPool();
-        return pools[_poolIndex].investments[_user];
-    }
-
-    function getUserTxRecords(address _user) external view returns (TxRecord[] memory) {
-        return userTxRecords[_user];
-    }
-
-    function getTotalPools() external view returns (uint256) {
-        return pools.length;
-    }
-
-    function getRootLeaderPoolCount(address _leader) external view returns (uint256) {
-        return rootLeaderPools[_leader].length;
-    }
-
-    function setReserveWallet(address _new) external onlyOwner {
-        reserveWallet = _new;
-    }
-
-    function setRewardWallet(address _new) external onlyOwner {
-        rewardWallet = _new;
-    }
-
-    function setUsdtToken(address _new) external onlyOwner {
-        if (_new == address(0)) revert ZeroAddress();
-        usdtToken = IERC20(_new);
-    }
-
-    function setStToken(address _new) external onlyOwner {
-        if (_new == address(0)) revert ZeroAddress();
-        stToken = ISTToken(_new);
-    }
-
-    function emergencyWithdraw(IERC20 token, address to, uint256 amount) external onlyOwner {
-        if (to == address(0)) revert ZeroAddress();
-        token.safeTransfer(to, amount);
-    }
+    // ============ ADMIN FUNCTIONS ============
+    
+    function setReserveWallet(address _new) external onlyOwner { reserveWallet = _new; }
+    function setRewardWallet(address _new) external onlyOwner { rewardWallet = _new; }
+    function setUsdtToken(address _new) external onlyOwner { if (_new == address(0)) revert ZeroAddress(); usdtToken = IERC20(_new); }
+    function setStToken(address _new) external onlyOwner { if (_new == address(0)) revert ZeroAddress(); stToken = ISTToken(_new); }
+    function emergencyWithdraw(IERC20 token, address to, uint256 amount) external onlyOwner { if (to == address(0)) revert ZeroAddress(); token.safeTransfer(to, amount); }
     
     // ============ VIRTUAL WALLET FUNCTIONS ============
     
-    /// @notice Deposit USDT into virtual wallet balance
-    /// @param _amount Amount of USDT to deposit (in wei, 18 decimals)
     function deposit(uint256 _amount) external nonReentrant {
         if (_amount == 0) revert AmountZero();
-        
         usdtToken.safeTransferFrom(msg.sender, address(this), _amount);
         virtualBalance[msg.sender] += _amount;
-        
         _addTxRecord(msg.sender, _amount, TxType.Deposit, 0, 0);
         emit WalletDeposit(msg.sender, _amount);
     }
     
-    /// @notice Withdraw USDT from virtual wallet balance with 10% service charge
-    /// @param _amount Amount of USDT to withdraw (gross amount before fee)
     function withdraw(uint256 _amount) external nonReentrant {
         if (_amount == 0) revert AmountZero();
-        if (_amount < 1 * DECIMALS) revert WithdrawMinimum(); // Minimum 1 USDT
+        if (_amount < 1 * DECIMALS) revert WithdrawMinimum();
         if (virtualBalance[msg.sender] < _amount) revert InsufficientVirtualBalance();
         
         uint256 fee = (_amount * WITHDRAW_FEE_PCT) / 10000;
         uint256 netAmount = _amount - fee;
         
         virtualBalance[msg.sender] -= _amount;
-        
-        // Transfer net amount to user
         usdtToken.safeTransfer(msg.sender, netAmount);
-        // Transfer fee to reserve wallet
         usdtToken.safeTransfer(reserveWallet, fee);
         
         _addTxRecord(msg.sender, _amount, TxType.Withdraw, 0, 0);
         emit WalletWithdraw(msg.sender, _amount, fee, netAmount);
     }
     
-    /// @notice Get user's virtual wallet balance
-    function getVirtualBalance(address _user) external view returns (uint256) {
-        return virtualBalance[_user];
-    }
-    
-    /// @notice Calculate withdrawal details (fee and net amount)
     function calculateWithdrawal(uint256 _amount) external pure returns (uint256 fee, uint256 netAmount) {
         fee = (_amount * WITHDRAW_FEE_PCT) / 10000;
         netAmount = _amount - fee;
     }
     
-    /// @notice Internal function to credit virtual balance
     function _creditVirtualBalance(address _user, uint256 _amount, string memory _reason) internal {
         if (_amount == 0) return;
         virtualBalance[_user] += _amount;

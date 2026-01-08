@@ -91,8 +91,9 @@ export interface WalletTransaction {
 
 export async function getWalletTransactions(address: string): Promise<WalletTransaction[]> {
   try {
-    const contract = await getSpeedTrackReadOnly();
-    const txRecords = await contract.getUserTxRecords(address);
+    const { getSpeedTrackViewerReadOnly } = await import('./contracts');
+    const viewer = await getSpeedTrackViewerReadOnly();
+    const txRecords = await viewer.getUserTxRecords(address);
     
     const transactions: WalletTransaction[] = [];
     

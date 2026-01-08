@@ -1,5 +1,5 @@
 import { ethers } from 'ethers';
-import { getSpeedTrackReadOnly } from './contracts';
+import { getSpeedTrackViewerReadOnly } from './contracts';
 import { USDT_DECIMALS } from './config';
 
 export interface RecentAction {
@@ -10,22 +10,23 @@ export interface RecentAction {
   timestamp: number;
 }
 
-// Contract enum: Investment=0, Refund=1, LevelIncome=2, ROIClaim=3, Activation=4, STReward=5
+// Contract enum: Investment=0, Refund=1, LevelIncome=2, ROIClaim=3, Activation=4, Deposit=5, Withdraw=6
 const TX_TYPE_MAP: Record<number, string> = {
   0: 'INVEST',
   1: 'CAPITAL_RETURN',
   2: 'LEVEL_INCOME',
   3: 'ROI_CLAIM',
   4: 'ACTIVATION',
-  5: 'ST_REWARD'
+  5: 'DEPOSIT',
+  6: 'WITHDRAW'
 };
 
 export async function getRecentActions(userAddress: string, limit?: number): Promise<RecentAction[]> {
   try {
-    const speedTrack = await getSpeedTrackReadOnly();
+    const viewer = await getSpeedTrackViewerReadOnly();
     
-    // Use getUserTxRecords which returns all transaction records from blockchain
-    const txRecords = await speedTrack.getUserTxRecords(userAddress).catch(() => []);
+    // Use getUserTxRecords from Viewer contract which aggregates transaction records
+    const txRecords = await viewer.getUserTxRecords(userAddress).catch(() => []);
     
     if (!txRecords || txRecords.length === 0) return [];
     
@@ -51,8 +52,9 @@ export function formatActionType(action: string): { icon: string; color: string;
     'ROI_CLAIM': { icon: 'fa-coins', color: 'text-green-400', title: 'ROI Claimed' },
     'CAPITAL_RETURN': { icon: 'fa-undo', color: 'text-yellow-400', title: 'Capital Returned' },
     'LEVEL_INCOME': { icon: 'fa-users', color: 'text-purple-400', title: 'Level Income' },
-    'ST_REWARD': { icon: 'fa-gift', color: 'text-pink-400', title: 'ST Token Reward' },
     'ACTIVATION': { icon: 'fa-check-circle', color: 'text-green-400', title: 'Account Activated' },
+    'DEPOSIT': { icon: 'fa-arrow-down', color: 'text-green-400', title: 'Wallet Deposit' },
+    'WITHDRAW': { icon: 'fa-arrow-right', color: 'text-orange-400', title: 'Wallet Withdrawal' },
     'PROFILE_COMPLETE': { icon: 'fa-user-check', color: 'text-blue-400', title: 'Profile Completed' }
   };
   
