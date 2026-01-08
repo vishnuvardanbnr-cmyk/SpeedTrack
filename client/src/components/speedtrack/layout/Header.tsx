@@ -14,9 +14,11 @@ export default function Header() {
       <header className="sticky top-0 z-50 px-4 md:px-6 py-3 bg-dark-primary/95 backdrop-blur-md border-b border-gray-800/50">
         <div className="flex items-center justify-between max-w-6xl mx-auto">
           <Link href="/" className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-neon-blue to-electric-purple flex items-center justify-center shadow-md shadow-neon-blue/20">
-              <i className="fas fa-rocket text-dark-primary text-sm"></i>
-            </div>
+            <img 
+              src="/favicon.png" 
+              alt="SpeedTrack" 
+              className="w-8 h-8 rounded-lg shadow-md shadow-neon-blue/20"
+            />
             <div>
               <h1 className="text-sm md:text-base font-orbitron font-bold text-neon-blue leading-tight">SpeedTrack</h1>
               <p className="text-[9px] text-gray-500 hidden sm:block">Web3 Racing Finance</p>
