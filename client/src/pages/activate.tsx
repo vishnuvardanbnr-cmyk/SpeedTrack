@@ -16,11 +16,11 @@ export default function ActivatePage() {
   const [isActivating, setIsActivating] = useState(false);
 
   const activationLevels = [
-    { level: 0, fee: "10", maxInvestment: "50" },
-    { level: 1, fee: "50", maxInvestment: "250" },
-    { level: 2, fee: "100", maxInvestment: "500" },
-    { level: 3, fee: "250", maxInvestment: "1250" },
-    { level: 4, fee: "500", maxInvestment: "2500" },
+    { level: 0, fee: "10", maxInvestment: "500" },
+    { level: 1, fee: "20", maxInvestment: "1,000" },
+    { level: 2, fee: "30", maxInvestment: "2,000" },
+    { level: 3, fee: "50", maxInvestment: "5,000" },
+    { level: 4, fee: "100", maxInvestment: "10,000" },
   ];
 
   useEffect(() => {
