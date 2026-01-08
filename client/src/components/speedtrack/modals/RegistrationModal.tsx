@@ -35,10 +35,11 @@ export default function RegistrationModal({ isOpen, onClose, onSuccess }: Regist
         }
       }
       
-      // Read referral data from localStorage - check both keys for compatibility
+      // Read referral data from localStorage - prioritize pendingReferralCode (from URL params)
       const pendingCode = localStorage.getItem('pendingReferralCode');
       const referralLinkCode = localStorage.getItem('speedtrack_referral_code');
-      const codeToUse = referralLinkCode || pendingCode;
+      // Prioritize pendingReferralCode as it comes from URL and is more recent
+      const codeToUse = pendingCode || referralLinkCode;
       
       console.log('📋 Reading from localStorage when modal opens:');
       console.log('  - pendingReferralCode:', pendingCode);

@@ -32,7 +32,11 @@ export default function Home() {
     
     if (refCode) {
       console.log('Referral code detected in URL:', refCode);
+      // Clear any old referral codes and set the new one from URL
+      localStorage.removeItem('speedtrack_referral_code');
       localStorage.setItem('pendingReferralCode', refCode);
+      // Also set speedtrack_referral_code to ensure consistency
+      localStorage.setItem('speedtrack_referral_code', refCode);
     }
     
     if (refAddress) {
@@ -40,7 +44,7 @@ export default function Home() {
       localStorage.setItem('pendingLeaderAddress', refAddress);
     }
     
-    if (refCode && refAddress && !isCheckingStatus) {
+    if (refCode && !isCheckingStatus) {
       console.log('Auto-opening registration modal with referral data');
       setShowRegisterModal(true);
     }
