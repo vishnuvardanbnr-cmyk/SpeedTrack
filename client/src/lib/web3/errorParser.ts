@@ -292,17 +292,32 @@ export function parseInvestmentError(error: any): string {
 export function parseRegistrationError(error: any): string {
   const errorString = error?.message || error?.toString() || '';
   const errorLower = errorString.toLowerCase();
+  const errorData = error?.data || '';
 
-  if (errorLower.includes('owner cannot register') || errorLower.includes('owner_cannot_register')) {
-    return '👑 You are the contract owner! Owners are automatically registered and cannot register again. Please proceed directly to activate your account.';
+  // Check for specific error selectors from contract custom errors
+  // 0xe55b4629 = ReferrerNotActivated()
+  if (errorData === '0xe55b4629' || errorLower.includes('referrernotactivated') || errorLower.includes('referrer not activated')) {
+    return '❌ The referrer is not activated yet. Please use a different referral code from an activated user, or contact support.';
   }
 
-  if (errorLower.includes('already registered')) {
+  // 0x... = InvalidReferralCode()
+  if (errorData === '0x8baa579f' || errorLower.includes('invalidreferralcode') || errorLower.includes('invalid referral code')) {
+    return '❌ Invalid referral code. Please check the code and try again.';
+  }
+
+  // AlreadyRegistered
+  if (errorData === '0x5fb09bf5' || errorLower.includes('alreadyregistered') || errorLower.includes('already registered')) {
     return '✅ You are already registered! You can proceed to activate your account.';
   }
 
-  if (errorLower.includes('invalid referral code')) {
-    return '❌ Invalid referral code. Please check the code or use "ADMIN" as the default referral code.';
+  // OwnerCannotRegister
+  if (errorData === '0x3d693ada' || errorLower.includes('ownercannotregister') || errorLower.includes('owner cannot register')) {
+    return '👑 You are the contract owner! Owners are automatically registered. Please proceed directly to activate your account.';
+  }
+
+  // CannotReferSelf
+  if (errorLower.includes('cannotreferself') || errorLower.includes('cannot refer self')) {
+    return '❌ You cannot use your own referral code. Please use a code from someone else.';
   }
 
   if (errorLower.includes('referrer not found')) {
@@ -311,6 +326,11 @@ export function parseRegistrationError(error: any): string {
 
   if (errorLower.includes('invalid leader')) {
     return '❌ Invalid leader address. Please check the address or leave it empty if you don\'t have a leader.';
+  }
+
+  // Generic execution reverted with unknown custom error
+  if (errorLower.includes('unknown custom error') || errorLower.includes('execution reverted')) {
+    return '❌ Registration failed. Please check: 1) The referral code is valid, 2) You have BNB for gas fees, 3) You are on BSC Testnet.';
   }
 
   return parseContractError(error);
