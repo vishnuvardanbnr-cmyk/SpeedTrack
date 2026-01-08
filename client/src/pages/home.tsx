@@ -30,13 +30,15 @@ export default function Home() {
     const refCode = searchParams.get('ref');
     const refAddress = searchParams.get('address');
     
+    // ALWAYS clear old referral codes on page load to prevent stale data
+    // Only the current URL param should be used
+    localStorage.removeItem('speedtrack_referral_code');
+    localStorage.removeItem('pendingReferralCode');
+    
     if (refCode) {
       console.log('Referral code detected in URL:', refCode);
-      // Clear any old referral codes and set the new one from URL
-      localStorage.removeItem('speedtrack_referral_code');
+      // Set fresh referral code from URL only
       localStorage.setItem('pendingReferralCode', refCode);
-      // Also set speedtrack_referral_code to ensure consistency
-      localStorage.setItem('speedtrack_referral_code', refCode);
     }
     
     if (refAddress) {
