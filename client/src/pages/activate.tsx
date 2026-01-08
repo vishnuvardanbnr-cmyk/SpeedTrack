@@ -3,11 +3,10 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { useWeb3 } from "@/lib/web3/Web3Context";
-import { activateAccount, checkAccountActivation, getUserId } from "@/lib/web3/activation";
+import { activateAccount, checkAccountActivation } from "@/lib/web3/activation";
 import { showToast } from "@/lib/toast";
 import { parseActivationError } from "@/lib/web3/errorParser";
 import Button from "@/components/speedtrack/ui/Button";
-import Header from "@/components/speedtrack/layout/Header";
 
 export default function ActivatePage() {
   const [, setLocation] = useLocation();
@@ -24,7 +23,6 @@ export default function ActivatePage() {
     { level: 4, fee: "500", maxInvestment: "2500" },
   ];
 
-  // Check if user is already activated and redirect to dashboard
   useEffect(() => {
     async function checkActivation() {
       if (!account || !isConnected) return;
@@ -58,15 +56,12 @@ export default function ActivatePage() {
       
       await tx.wait();
       
-      showToast("Account activated successfully! 🎉", 'success');
+      showToast("Account activated successfully!", 'success');
       
       await refreshBalances();
       
-      // Wait for blockchain state to update
       await new Promise(resolve => setTimeout(resolve, 3000));
       
-      // Force a full page reload to ensure fresh state
-      console.log('→ Redirecting to profile page with fresh state');
       window.location.href = '/profile';
     } catch (error: any) {
       console.error('Activation error:', error);
@@ -78,112 +73,129 @@ export default function ActivatePage() {
   };
 
   return (
-    <div className="min-h-screen bg-dark-primary">
-      <Header />
+    <div className="min-h-screen bg-gradient-to-b from-[#06080f] via-[#0a0e1a] to-[#111629] flex flex-col">
+      <header className="px-4 py-4 flex items-center gap-3">
+        <button
+          onClick={() => setLocation('/')}
+          className="w-10 h-10 rounded-full bg-gray-800/80 flex items-center justify-center"
+          data-testid="button-back"
+        >
+          <i className="fas fa-arrow-left text-neon-blue"></i>
+        </button>
+        <h1 className="text-lg font-orbitron font-bold text-white">Account Activation</h1>
+      </header>
       
-      <div className="container mx-auto px-4 py-12">
-        <div className="max-w-4xl mx-auto">
-          {/* Header */}
-          <div className="text-center mb-12">
-            <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-gradient-to-r from-neon-blue to-electric-purple flex items-center justify-center shadow-lg">
-              <i className="fas fa-rocket text-4xl text-white"></i>
-            </div>
-            <h1 className="text-4xl font-orbitron font-bold text-neon-blue mb-4">
-              Activate Your Account
-            </h1>
-            <p className="text-gray-400 text-lg">
-              Choose your activation level and start earning
-            </p>
+      <div className="flex-1 px-4 pb-6 overflow-auto">
+        <div className="text-center mb-6">
+          <div className="w-16 h-16 mx-auto mb-3 rounded-full bg-gradient-to-r from-neon-blue to-electric-purple flex items-center justify-center">
+            <i className="fas fa-bolt text-2xl text-white"></i>
           </div>
+          <h2 className="text-xl font-orbitron font-bold text-neon-blue mb-1">
+            Choose Your Level
+          </h2>
+          <p className="text-gray-400 text-sm">
+            Higher levels unlock greater investment limits
+          </p>
+        </div>
 
-          {/* Info Banner */}
-          <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-2xl p-6 mb-8">
-            <div className="flex items-start gap-4">
-              <i className="fas fa-info-circle text-yellow-400 text-2xl mt-1"></i>
-              <div>
-                <h3 className="text-yellow-400 font-semibold mb-2">Important Information</h3>
-                <p className="text-gray-300 text-sm">
-                  Choose your activation level based on your investment capacity. 
-                  Higher levels allow larger investments and greater earning potential.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Activation Levels */}
-          <div className="bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl p-8 border border-gray-700 mb-8">
-            <h2 className="text-2xl font-orbitron font-bold text-white mb-6">
-              Select Activation Level
-            </h2>
-            
-            <div className="grid gap-4 mb-8">
-              {activationLevels.map((level) => (
-                <div
-                  key={level.level}
-                  onClick={() => {
-                    setSelectedLevel(level.level);
-                    setActivationFee(level.fee);
-                  }}
-                  className={`p-6 rounded-xl border-2 cursor-pointer transition-all ${
-                    selectedLevel === level.level
-                      ? 'border-neon-blue bg-neon-blue/10 shadow-lg shadow-neon-blue/20'
-                      : 'border-gray-700 bg-gray-800/50 hover:border-gray-600'
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-4">
-                      <div className={`w-12 h-12 rounded-full flex items-center justify-center ${
-                        selectedLevel === level.level ? 'bg-neon-blue' : 'bg-gray-700'
-                      }`}>
-                        <span className="text-white font-bold text-lg">{level.level}</span>
-                      </div>
-                      <div>
-                        <p className="font-semibold text-white text-lg">Level {level.level}</p>
-                        <p className="text-sm text-gray-400">
-                          Max Investment: {level.maxInvestment} USDT
-                        </p>
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-2xl font-bold text-neon-blue">{level.fee} USDT</p>
-                      <p className="text-xs text-gray-400">Activation Fee</p>
-                    </div>
+        <div className="space-y-3 mb-6">
+          {activationLevels.map((level) => (
+            <div
+              key={level.level}
+              onClick={() => {
+                setSelectedLevel(level.level);
+                setActivationFee(level.fee);
+              }}
+              data-testid={`card-level-${level.level}`}
+              className={`p-4 rounded-xl border cursor-pointer transition-all ${
+                selectedLevel === level.level
+                  ? 'border-neon-blue bg-neon-blue/10 shadow-lg shadow-neon-blue/20'
+                  : 'border-gray-700/50 bg-gray-800/30 hover:border-gray-600'
+              }`}
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold ${
+                    selectedLevel === level.level 
+                      ? 'bg-neon-blue text-white' 
+                      : 'bg-gray-700 text-gray-300'
+                  }`}>
+                    L{level.level}
+                  </div>
+                  <div>
+                    <p className="font-semibold text-white">Level {level.level}</p>
+                    <p className="text-xs text-gray-400">
+                      Max: {level.maxInvestment} USDT
+                    </p>
                   </div>
                 </div>
-              ))}
+                <div className="text-right">
+                  <p className="text-lg font-bold text-neon-blue">${level.fee}</p>
+                  <p className="text-[10px] text-gray-500 uppercase tracking-wide">Fee</p>
+                </div>
+              </div>
             </div>
+          ))}
+        </div>
 
+        <div className="bg-gray-800/40 rounded-xl p-4 mb-6 border border-gray-700/30">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="w-8 h-8 rounded-full bg-yellow-500/20 flex items-center justify-center">
+              <i className="fas fa-info text-yellow-400 text-sm"></i>
+            </div>
+            <span className="text-yellow-400 font-medium text-sm">How it works</span>
           </div>
+          <ul className="space-y-2 text-xs text-gray-400">
+            <li className="flex items-start gap-2">
+              <i className="fas fa-check text-green-400 mt-0.5"></i>
+              <span>Pay activation fee once to unlock investments</span>
+            </li>
+            <li className="flex items-start gap-2">
+              <i className="fas fa-check text-green-400 mt-0.5"></i>
+              <span>Earn 0.3% daily ROI on your investments</span>
+            </li>
+            <li className="flex items-start gap-2">
+              <i className="fas fa-check text-green-400 mt-0.5"></i>
+              <span>Get referral commissions up to 12 levels deep</span>
+            </li>
+          </ul>
+        </div>
 
-          {/* Action Buttons */}
-          <div className="flex gap-4">
-            <Button
-              onClick={() => setLocation('/')}
-              disabled={isActivating}
-              className="flex-1 bg-gray-700 hover:bg-gray-600"
-            >
-              <i className="fas fa-arrow-left mr-2"></i>
-              Back to Home
-            </Button>
-            <Button
-              onClick={handleActivate}
-              disabled={isActivating}
-              className="flex-1"
-            >
-              {isActivating ? (
-                <>
-                  <i className="fas fa-spinner fa-spin mr-2"></i>
-                  Activating...
-                </>
-              ) : (
-                <>
-                  <i className="fas fa-rocket mr-2"></i>
-                  Activate ({activationFee} USDT)
-                </>
-              )}
-            </Button>
+        <div className="bg-gradient-to-r from-neon-blue/10 to-electric-purple/10 rounded-xl p-4 border border-neon-blue/20 mb-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-gray-400 text-xs mb-1">Selected Level</p>
+              <p className="text-white font-bold">Level {selectedLevel}</p>
+            </div>
+            <div className="text-right">
+              <p className="text-gray-400 text-xs mb-1">Activation Fee</p>
+              <p className="text-2xl font-orbitron font-bold text-neon-blue">${activationFee}</p>
+            </div>
           </div>
         </div>
+
+        <Button
+          onClick={handleActivate}
+          disabled={isActivating}
+          className="w-full py-4 text-base"
+          data-testid="button-activate"
+        >
+          {isActivating ? (
+            <>
+              <i className="fas fa-spinner fa-spin mr-2"></i>
+              Processing...
+            </>
+          ) : (
+            <>
+              <i className="fas fa-rocket mr-2"></i>
+              Activate Now - ${activationFee} USDT
+            </>
+          )}
+        </Button>
+        
+        <p className="text-center text-gray-500 text-xs mt-4">
+          By activating, you agree to the platform terms
+        </p>
       </div>
     </div>
   );
