@@ -1,6 +1,8 @@
 
 
+import { useState, useEffect } from "react";
 import { useWeb3 } from "@/lib/web3/Web3Context";
+import { getVirtualBalance } from "@/lib/web3/virtualWallet";
 
 interface BalanceDisplayProps {
   showAll?: boolean;
@@ -8,7 +10,24 @@ interface BalanceDisplayProps {
 }
 
 export default function BalanceDisplay({ showAll = false, className = "" }: BalanceDisplayProps) {
-  const { balances, isConnected, isCorrectChain } = useWeb3();
+  const { balances, isConnected, isCorrectChain, account } = useWeb3();
+  const [virtualBalance, setVirtualBalance] = useState("0");
+
+  useEffect(() => {
+    async function fetchVirtualBalance() {
+      if (!account || !isConnected) return;
+      try {
+        const vBalance = await getVirtualBalance(account);
+        setVirtualBalance(vBalance);
+      } catch (error) {
+        console.error('Error fetching virtual balance:', error);
+      }
+    }
+
+    fetchVirtualBalance();
+    const interval = setInterval(fetchVirtualBalance, 30000);
+    return () => clearInterval(interval);
+  }, [account, isConnected]);
 
   if (!isConnected || !isCorrectChain) {
     return null;
@@ -26,12 +45,12 @@ export default function BalanceDisplay({ showAll = false, className = "" }: Bala
     return (
       <div className={`grid grid-cols-3 gap-4 ${className}`}>
         <div className="text-center p-3 bg-gray-800/50 rounded-xl">
-          <p className="text-xs text-gray-400 mb-1">BNB</p>
-          <p className="font-bold text-yellow-400 text-sm">{parseFloat(balances.bnb || '0').toFixed(4)}</p>
+          <p className="text-xs text-gray-400 mb-1">Wallet</p>
+          <p className="font-bold text-green-400 text-sm">${formatBalance(virtualBalance)}</p>
         </div>
         <div className="text-center p-3 bg-gray-800/50 rounded-xl">
           <p className="text-xs text-gray-400 mb-1">USDT</p>
-          <p className="font-bold text-green-400 text-sm">{formatBalance(balances.usdt || '0')}</p>
+          <p className="font-bold text-yellow-400 text-sm">{formatBalance(balances.usdt || '0')}</p>
         </div>
         <div className="text-center p-3 bg-gray-800/50 rounded-xl">
           <p className="text-xs text-gray-400 mb-1">ST</p>
@@ -43,10 +62,10 @@ export default function BalanceDisplay({ showAll = false, className = "" }: Bala
 
   return (
     <div className={`flex items-center space-x-4 text-sm ${className}`}>
-      <div className="flex items-center space-x-1">
-        <span className="text-gray-400">USDT:</span>
-        <span className="text-green-400 font-semibold">{formatBalance(balances.usdt || '0')}</span>
-      </div>
+      <a href="/funds" className="flex items-center space-x-1 hover:opacity-80 transition-opacity">
+        <span className="text-gray-400">Wallet:</span>
+        <span className="text-green-400 font-semibold">${formatBalance(virtualBalance)}</span>
+      </a>
       <div className="flex items-center space-x-1">
         <span className="text-gray-400">ST:</span>
         <span className="text-neon-blue font-semibold">{formatBalance(balances.st || '0')}</span>

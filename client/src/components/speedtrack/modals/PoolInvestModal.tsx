@@ -8,6 +8,7 @@ import { showToast } from "@/lib/toast";
 import { parseInvestmentError } from "@/lib/web3/errorParser";
 import { getUserDetails } from "@/lib/web3/activation";
 import { getActiveInvestment } from "@/lib/web3/pools";
+import { getVirtualBalance } from "@/lib/web3/virtualWallet";
 
 interface PoolInvestModalProps {
   isOpen: boolean;
@@ -34,11 +35,12 @@ export default function PoolInvestModal({
   poolCapacity = 0,
   poolFilled = 0
 }: PoolInvestModalProps) {
-  const { account, balances, refreshBalances } = useWeb3();
+  const { account, refreshBalances } = useWeb3();
   const [amount, setAmount] = useState("");
   const [isInvesting, setIsInvesting] = useState(false);
   const [userLimit, setUserLimit] = useState(500);
   const [activeInvestment, setActiveInvestment] = useState(0);
+  const [virtualBalance, setVirtualBalance] = useState("0");
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -47,19 +49,22 @@ export default function PoolInvestModal({
       
       setIsLoading(true);
       try {
-        const [userDetails, activeInv] = await Promise.all([
+        const [userDetails, activeInv, vBalance] = await Promise.all([
           getUserDetails(account),
-          getActiveInvestment(account)
+          getActiveInvestment(account),
+          getVirtualBalance(account)
         ]);
         
         const level = parseInt(userDetails.activationLevel || '1');
         const maxInv = level > 0 && level <= 5 ? MAX_INVESTMENTS[level - 1] : 500;
         setUserLimit(maxInv);
         setActiveInvestment(parseFloat(activeInv) || 0);
+        setVirtualBalance(vBalance);
       } catch (error) {
         console.error('Error fetching user limits:', error);
         setUserLimit(500);
         setActiveInvestment(0);
+        setVirtualBalance("0");
       } finally {
         setIsLoading(false);
       }
@@ -72,7 +77,7 @@ export default function PoolInvestModal({
 
   const poolAvailable = poolCapacity > 0 ? Math.max(0, poolCapacity - poolFilled) : 999999;
   const userRemaining = Math.max(0, userLimit - activeInvestment);
-  const effectiveMax = Math.min(userRemaining, poolAvailable, parseFloat(balances.usdt) || 0);
+  const effectiveMax = Math.min(userRemaining, poolAvailable, parseFloat(virtualBalance) || 0);
   const poolFillPercent = poolCapacity > 0 ? Math.min(100, (poolFilled / poolCapacity) * 100) : 0;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -99,8 +104,8 @@ export default function PoolInvestModal({
       return;
     }
 
-    if (investAmount > parseFloat(balances.usdt)) {
-      showToast("Insufficient USDT balance");
+    if (investAmount > parseFloat(virtualBalance)) {
+      showToast("Insufficient virtual wallet balance. Please deposit funds first.");
       return;
     }
 
@@ -210,12 +215,15 @@ export default function PoolInvestModal({
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <i className="fas fa-wallet text-neon-blue text-sm"></i>
-                    <span className="text-xs text-gray-300">Your USDT Balance</span>
+                    <span className="text-xs text-gray-300">Virtual Wallet Balance</span>
                   </div>
                   <span className="text-sm font-bold text-white">
-                    ${parseFloat(balances.usdt || '0').toFixed(2)}
+                    ${parseFloat(virtualBalance || '0').toFixed(2)}
                   </span>
                 </div>
+                <a href="/funds" className="text-xs text-neon-blue hover:underline mt-1 block">
+                  Deposit more funds
+                </a>
               </div>
             </div>
 

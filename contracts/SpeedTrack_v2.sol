@@ -36,6 +36,8 @@ error NoROI();
 error ZeroAddress();
 error PrevPoolInvalid();
 error CodeAlreadyAssigned();
+error InsufficientVirtualBalance();
+error WithdrawMinimum();
 
 contract SpeedTrack is Ownable, ReentrancyGuard {
     using SafeERC20 for IERC20;
@@ -92,7 +94,7 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
         mapping(address => bool) refundPresent;
     }
 
-    enum TxType { Investment, Refund, LevelIncome, ROIClaim, Activation }
+    enum TxType { Investment, Refund, LevelIncome, ROIClaim, Activation, Deposit, Withdraw }
     
     struct TxRecord {
         uint256 amount;
@@ -116,6 +118,10 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
     
     mapping(address => uint256) public rootLeaderLastRefundablePool;
     mapping(uint256 => address) public poolToRootLeader;
+    
+    // Virtual Wallet Balance - user's internal USDT balance
+    mapping(address => uint256) public virtualBalance;
+    uint256 public constant WITHDRAW_FEE_PCT = 1000; // 10% service charge
     
     // Global pool tracking - separate numbering for user display
     uint256 public currentGlobalPoolNumber;  // User-facing: Global Pool 1, 2, 3...
@@ -162,6 +168,9 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
     event BonusEligibilityConfirmed(address indexed user, uint256 eligibleAmount);
     event BonusPoolDistributed(uint256 totalDistributed, uint256 eligibleCount);
     event BonusReceived(address indexed user, uint256 amount);
+    event WalletDeposit(address indexed user, uint256 amount);
+    event WalletWithdraw(address indexed user, uint256 amount, uint256 fee, uint256 netAmount);
+    event VirtualBalanceCredited(address indexed user, uint256 amount, string reason);
 
     // ============ BONUS POOL STRUCTURES ============
     struct PendingBonusEntry {
@@ -571,7 +580,10 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
     }
     
     function _processInvestment(uint256 _poolIndex, uint256 _amount) internal {
-        usdtToken.safeTransferFrom(msg.sender, address(this), _amount);
+        // Deduct from virtual balance instead of direct transfer
+        if (virtualBalance[msg.sender] < _amount) revert InsufficientVirtualBalance();
+        virtualBalance[msg.sender] -= _amount;
+        
         _distributeInvestmentPortions(_poolIndex, _amount);
         _updateInvestmentState(_poolIndex, _amount);
     }
@@ -773,7 +785,8 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
             }
             
             if (userShare > 0) {
-                usdtToken.safeTransfer(user, userShare);
+                // Credit to virtual balance instead of direct transfer
+                _creditVirtualBalance(user, userShare, "BonusPool");
                 distributed += userShare;
                 emit BonusReceived(user, userShare);
             }
@@ -861,7 +874,8 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
         if (user.virtualROIBalance == 0) revert NoROI();
         uint256 amount = user.virtualROIBalance;
         user.virtualROIBalance = 0;
-        usdtToken.safeTransfer(msg.sender, amount);
+        // Credit to virtual wallet balance instead of direct transfer
+        _creditVirtualBalance(msg.sender, amount, "ROIClaim");
         _addTxRecord(msg.sender, amount, TxType.ROIClaim, 0, 0);
         emit ROIClaimed(msg.sender, amount, block.timestamp);
     }
@@ -871,7 +885,8 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
         for (uint256 lvl = 0; lvl < levelPercents.length && upline != address(0); lvl++) {
             uint256 amt = (_amount * levelPercents[lvl]) / 10000;
             if (amt > 0) {
-                usdtToken.safeTransfer(upline, amt);
+                // Credit to virtual balance instead of direct transfer
+                _creditVirtualBalance(upline, amt, "LevelIncome");
                 _addTxRecord(upline, amt, TxType.LevelIncome, 0, lvl + 1);
                 
                 levelIncome[upline][lvl] += amt;
@@ -917,7 +932,8 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
                 user.roiDeductionApplied += roiDeduction;
             }
             
-            usdtToken.safeTransfer(investor, payable_);
+            // Credit to virtual balance instead of direct transfer
+            _creditVirtualBalance(investor, payable_, "CapitalReturn");
             user.capitalReturned += payable_;
             pools[_prevPoolIndex].investments[investor] -= payable_;
             pools[_prevPoolIndex].unpaidCapital -= payable_;
@@ -1207,5 +1223,58 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
     function emergencyWithdraw(IERC20 token, address to, uint256 amount) external onlyOwner {
         if (to == address(0)) revert ZeroAddress();
         token.safeTransfer(to, amount);
+    }
+    
+    // ============ VIRTUAL WALLET FUNCTIONS ============
+    
+    /// @notice Deposit USDT into virtual wallet balance
+    /// @param _amount Amount of USDT to deposit (in wei, 18 decimals)
+    function deposit(uint256 _amount) external nonReentrant {
+        if (_amount == 0) revert AmountZero();
+        
+        usdtToken.safeTransferFrom(msg.sender, address(this), _amount);
+        virtualBalance[msg.sender] += _amount;
+        
+        _addTxRecord(msg.sender, _amount, TxType.Deposit, 0, 0);
+        emit WalletDeposit(msg.sender, _amount);
+    }
+    
+    /// @notice Withdraw USDT from virtual wallet balance with 10% service charge
+    /// @param _amount Amount of USDT to withdraw (gross amount before fee)
+    function withdraw(uint256 _amount) external nonReentrant {
+        if (_amount == 0) revert AmountZero();
+        if (_amount < 1 * DECIMALS) revert WithdrawMinimum(); // Minimum 1 USDT
+        if (virtualBalance[msg.sender] < _amount) revert InsufficientVirtualBalance();
+        
+        uint256 fee = (_amount * WITHDRAW_FEE_PCT) / 10000;
+        uint256 netAmount = _amount - fee;
+        
+        virtualBalance[msg.sender] -= _amount;
+        
+        // Transfer net amount to user
+        usdtToken.safeTransfer(msg.sender, netAmount);
+        // Transfer fee to reserve wallet
+        usdtToken.safeTransfer(reserveWallet, fee);
+        
+        _addTxRecord(msg.sender, _amount, TxType.Withdraw, 0, 0);
+        emit WalletWithdraw(msg.sender, _amount, fee, netAmount);
+    }
+    
+    /// @notice Get user's virtual wallet balance
+    function getVirtualBalance(address _user) external view returns (uint256) {
+        return virtualBalance[_user];
+    }
+    
+    /// @notice Calculate withdrawal details (fee and net amount)
+    function calculateWithdrawal(uint256 _amount) external pure returns (uint256 fee, uint256 netAmount) {
+        fee = (_amount * WITHDRAW_FEE_PCT) / 10000;
+        netAmount = _amount - fee;
+    }
+    
+    /// @notice Internal function to credit virtual balance
+    function _creditVirtualBalance(address _user, uint256 _amount, string memory _reason) internal {
+        if (_amount == 0) return;
+        virtualBalance[_user] += _amount;
+        emit VirtualBalanceCredited(_user, _amount, _reason);
     }
 }

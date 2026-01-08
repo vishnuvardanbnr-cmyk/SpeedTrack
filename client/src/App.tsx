@@ -14,6 +14,7 @@ import Trade from "@/pages/trade";
 import Activate from "@/pages/activate";
 import Transactions from "@/pages/transactions";
 import RefRedirect from "@/pages/ref-redirect";
+import Funds from "@/pages/funds";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -29,6 +30,7 @@ function Router() {
       <Route path="/trade" component={Trade} />
       <Route path="/activate" component={Activate} />
       <Route path="/transactions" component={Transactions} />
+      <Route path="/funds" component={Funds} />
       <Route component={NotFound} />
     </Switch>
   );

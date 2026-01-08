@@ -5,6 +5,7 @@ import { useWeb3 } from "@/lib/web3/Web3Context";
 import { sellST, calculateSellAmount, getSTPrice } from "@/lib/web3/trading";
 import { getUserCurrentPoolInfo, investInPool, getPoolInfo, UserPoolInfo, getActiveInvestment } from "@/lib/web3/pools";
 import { getUserDetails } from "@/lib/web3/activation";
+import { getVirtualBalance } from "@/lib/web3/virtualWallet";
 import { showToast } from "@/lib/toast";
 import Header from "@/components/speedtrack/layout/Header";
 import BottomNav from "@/components/speedtrack/layout/BottomNav";
@@ -36,6 +37,7 @@ function TradeContent() {
   const [activeInvestment, setActiveInvestment] = useState(0);
   const [poolCapacity, setPoolCapacity] = useState(0);
   const [poolFilled, setPoolFilled] = useState(0);
+  const [virtualWalletBalance, setVirtualWalletBalance] = useState("0");
 
   useEffect(() => {
     async function fetchPrice() {
@@ -57,13 +59,15 @@ function TradeContent() {
       if (!account || !isConnected) return;
       
       try {
-        const [info, userDetails, activeInv] = await Promise.all([
+        const [info, userDetails, activeInv, vBalance] = await Promise.all([
           getUserCurrentPoolInfo(account),
           getUserDetails(account),
-          getActiveInvestment(account)
+          getActiveInvestment(account),
+          getVirtualBalance(account)
         ]);
         
         setPoolInfo(info);
+        setVirtualWalletBalance(vBalance);
         
         const level = parseInt(userDetails.activationLevel || '1');
         const maxInv = level > 0 && level <= 5 ? MAX_INVESTMENTS[level - 1] : 500;
@@ -217,8 +221,8 @@ function TradeContent() {
       return;
     }
     
-    if (amount > parseFloat(balances.usdt)) {
-      showToast("Insufficient USDT balance");
+    if (amount > parseFloat(virtualWalletBalance)) {
+      showToast("Insufficient virtual wallet balance. Please deposit funds first.");
       return;
     }
     
@@ -389,7 +393,7 @@ function TradeContent() {
       {poolStatus.canInvest && (() => {
         const userRemaining = Math.max(0, userLimit - activeInvestment);
         const poolAvailable = poolCapacity > 0 ? Math.max(0, poolCapacity - poolFilled) : 999999;
-        const effectiveMax = Math.min(userRemaining, poolAvailable, parseFloat(balances.usdt) || 0);
+        const effectiveMax = Math.min(userRemaining, poolAvailable, parseFloat(virtualWalletBalance) || 0);
         const quickAmounts = [50, 100, 250, 500].filter(a => a <= effectiveMax && a >= 10);
         
         return (
@@ -460,17 +464,20 @@ function TradeContent() {
               )}
             </div>
 
-            {/* USDT Balance Display */}
+            {/* Virtual Wallet Balance Display */}
             <div className="bg-neon-blue/10 rounded-xl p-3 border border-neon-blue/20 mb-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <i className="fas fa-wallet text-neon-blue text-sm"></i>
-                  <span className="text-xs text-gray-300">Your USDT Balance</span>
+                  <span className="text-xs text-gray-300">Virtual Wallet Balance</span>
                 </div>
                 <span className="text-sm font-bold text-white">
-                  ${parseFloat(balances.usdt || '0').toFixed(2)}
+                  ${parseFloat(virtualWalletBalance || '0').toFixed(2)}
                 </span>
               </div>
+              <a href="/funds" className="text-xs text-neon-blue hover:underline mt-1 block">
+                Deposit more funds
+              </a>
             </div>
 
             {/* Investment Form */}
