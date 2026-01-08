@@ -1,7 +1,26 @@
+import { useState, useEffect } from "react";
 import { useWeb3 } from "@/lib/web3/Web3Context";
+import { getVirtualBalance } from "@/lib/web3/virtualWallet";
 
 export default function WalletStatus() {
   const { account, balances, isConnected, isCorrectChain } = useWeb3();
+  const [virtualBalance, setVirtualBalance] = useState("0");
+
+  useEffect(() => {
+    async function fetchVirtualBalance() {
+      if (!account || !isConnected) return;
+      try {
+        const vBalance = await getVirtualBalance(account);
+        setVirtualBalance(vBalance);
+      } catch (error) {
+        console.error('Error fetching virtual balance:', error);
+      }
+    }
+
+    fetchVirtualBalance();
+    const interval = setInterval(fetchVirtualBalance, 30000);
+    return () => clearInterval(interval);
+  }, [account, isConnected]);
 
   if (!isConnected || !isCorrectChain) {
     return (
@@ -61,15 +80,15 @@ export default function WalletStatus() {
               <div className="text-[10px] text-yellow-500 font-medium px-1.5 py-0.5 rounded bg-yellow-500/10">BNB</div>
             </div>
             <div className="flex items-center justify-end gap-2">
-              <div className="text-sm font-medium text-electric-purple">
+              <div className="text-sm font-medium text-green-400">
                 {(() => {
-                  const val = parseFloat(balances.usdt || '0');
-                  if (val >= 1000000) return `${(val / 1000000).toFixed(2)}M`;
-                  if (val >= 1000) return `${(val / 1000).toFixed(2)}K`;
-                  return val.toFixed(2);
+                  const val = parseFloat(virtualBalance || '0');
+                  if (val >= 1000000) return `$${(val / 1000000).toFixed(2)}M`;
+                  if (val >= 1000) return `$${(val / 1000).toFixed(2)}K`;
+                  return `$${val.toFixed(2)}`;
                 })()}
               </div>
-              <div className="text-[10px] text-electric-purple font-medium px-1.5 py-0.5 rounded bg-electric-purple/10">USDT</div>
+              <div className="text-[10px] text-green-400 font-medium px-1.5 py-0.5 rounded bg-green-500/10">Wallet</div>
             </div>
           </div>
         </div>
