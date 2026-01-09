@@ -341,6 +341,21 @@ export async function getUserCurrentPoolInfo(userAddress: string): Promise<UserP
         if (rootLeader) {
           poolInfo.assignedRootLeader = rootLeader;
           
+          // Check if root leader is eligible for global pool
+          try {
+            const leaderData = await speedTrack.getUser(rootLeader);
+            const leaderEligibleForGlobal = leaderData.eligibleForGlobal ?? leaderData[9];
+            
+            if (leaderEligibleForGlobal) {
+              // Root leader is in global pool - user should see global pool too
+              console.log('✅ Root leader is eligible for global pool, user follows');
+              poolInfo.showGlobalPool = true;
+              poolInfo.eligibleForGlobal = true; // User inherits eligibility from leader
+            }
+          } catch (leaderCheckError) {
+            console.log('Error checking leader eligibility:', leaderCheckError);
+          }
+          
           try {
             const viewer = await getSpeedTrackViewerReadOnly();
             const leaderMeta = await viewer.getRootLeaderPoolMeta(rootLeader);
