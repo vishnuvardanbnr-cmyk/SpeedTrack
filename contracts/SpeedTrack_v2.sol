@@ -52,7 +52,7 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
     uint256 public constant INITIAL_POOL_SIZE = 10 * DECIMALS;
     uint256 public constant INITIAL_GLOBAL_POOL_SIZE = 90 * DECIMALS;
     uint256 public constant POOL_MULTIPLIER = 3;
-    uint256 public constant PERSONAL_POOLS_LIMIT = 2;
+    uint256 public constant PERSONAL_POOLS_LIMIT = 5;
 
     address public reserveWallet;
     address public rewardWallet;
