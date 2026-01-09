@@ -89,11 +89,23 @@ export function getWalletFromCode(code: string): string | null {
 
 /**
  * Get referral code from wallet address (from contract)
- * Root leaders have codes on-chain, regular users use wallet address
+ * All users have referral codes stored on-chain via userToReferralCode
  */
 export async function getCodeFromWalletAsync(walletAddress: string): Promise<string> {
   try {
     const speedTrack = await getSpeedTrackReadOnly();
+    
+    // Primary method: userToReferralCode (works for all registered users)
+    try {
+      const userCode = await speedTrack.userToReferralCode(walletAddress);
+      if (userCode && userCode.length > 0) {
+        console.log('✅ Got referral code from userToReferralCode:', userCode);
+        storeReferralMapping(userCode, walletAddress);
+        return userCode;
+      }
+    } catch (e) {
+      console.log('userToReferralCode not available, trying alternatives');
+    }
     
     // Try leaderToReferralCode for root leaders
     try {
@@ -117,8 +129,8 @@ export async function getCodeFromWalletAsync(walletAddress: string): Promise<str
       console.log('getReferralCode not available');
     }
     
-    // For regular users: use shortened wallet address as referral code
-    // Format: First 4 + Last 4 chars of address (e.g., 0x3e...d29a -> 3E29D29A)
+    // Fallback: use shortened wallet address as referral code
+    console.log('⚠️ No on-chain referral code found, using wallet address fallback');
     const shortAddress = walletAddress.slice(2, 6).toUpperCase() + walletAddress.slice(-4).toUpperCase();
     storeReferralMapping(shortAddress, walletAddress);
     return shortAddress;
