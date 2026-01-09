@@ -95,26 +95,42 @@ export default function GlobalPoolStatus() {
             };
             eligible = true;
           } else if (userPoolInfo.assignedRootLeader && userPoolInfo.assignedRootLeader !== '0x0000000000000000000000000000000000000000') {
-            // User has a root leader - show the root leader's current active pool
+            // User has a root leader - check if leader is eligible for global pool first
             try {
               const leaderPoolInfo = await getUserCurrentPoolInfo(userPoolInfo.assignedRootLeader);
               
-              // Use root leader's personal pool data directly (no strict condition checks)
-              let poolCapacity = leaderPoolInfo.personalPoolSize || '0';
-              let poolFilled = leaderPoolInfo.personalPoolFilled || '0';
-              
-              if (parseFloat(poolCapacity) > 0) {
+              // Check if root leader is eligible for global pool - users follow their leader
+              if (leaderPoolInfo.showGlobalPool || leaderPoolInfo.eligibleForGlobal) {
+                // Root leader is in global pool - show global pool to user
+                const globalPool = await getPoolInfo(leaderPoolInfo.globalPoolIndex);
                 displayInfo = {
-                  poolNumber: leaderPoolInfo.personalPoolIndex,
-                  totalInvested: poolFilled,
-                  poolCapacity: poolCapacity,
-                  percentFilled: parseFloat(poolCapacity) > 0 
-                    ? (parseFloat(poolFilled) / parseFloat(poolCapacity)) * 100 
-                    : 0,
-                  isActive: true,
-                  poolType: 'assigned'
+                  poolNumber: leaderPoolInfo.globalPoolNumber || 1,
+                  totalInvested: globalPool.currentFilled,
+                  poolCapacity: globalPool.size,
+                  percentFilled: globalPool.progress,
+                  isActive: globalPool.progress < 100,
+                  poolType: 'global'
                 };
                 eligible = true;
+                console.log('✅ User following root leader into global pool #', leaderPoolInfo.globalPoolNumber);
+              } else {
+                // Root leader still in personal pool - show personal pool
+                let poolCapacity = leaderPoolInfo.personalPoolSize || '0';
+                let poolFilled = leaderPoolInfo.personalPoolFilled || '0';
+                
+                if (parseFloat(poolCapacity) > 0) {
+                  displayInfo = {
+                    poolNumber: leaderPoolInfo.personalPoolIndex,
+                    totalInvested: poolFilled,
+                    poolCapacity: poolCapacity,
+                    percentFilled: parseFloat(poolCapacity) > 0 
+                      ? (parseFloat(poolFilled) / parseFloat(poolCapacity)) * 100 
+                      : 0,
+                    isActive: true,
+                    poolType: 'assigned'
+                  };
+                  eligible = true;
+                }
               }
             } catch (leaderError) {
               console.log("Failed to get root leader pool:", leaderError);
