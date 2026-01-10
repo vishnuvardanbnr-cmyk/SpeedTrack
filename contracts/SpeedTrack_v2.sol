@@ -522,15 +522,17 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
         if (pools[_poolIndex].isGlobal) {
             address investorRootLeader = findRootLeader(msg.sender);
             
-            if (investorRootLeader != address(0) && !rootLeaderPersonalPoolBridged[investorRootLeader]) {
+            // First priority: refund personal pool until unpaidCapital is 0
+            if (investorRootLeader != address(0)) {
                 uint256 personalPool = rootLeaderLastRefundablePool[investorRootLeader];
                 if (personalPool != NO_POOL && !pools[personalPool].isGlobal && pools[personalPool].unpaidCapital > 0) {
                     targetPool = personalPool;
                     hasTarget = true;
-                    rootLeaderPersonalPoolBridged[investorRootLeader] = true;
+                    // No flag blocking - keep sending until unpaidCapital is 0
                 }
             }
             
+            // Second priority: refund previous global pools in FCFS order
             if (!hasTarget) {
                 uint256 prevGlobalPool = previousGlobalPoolIndex[_poolIndex];
                 while (prevGlobalPool != NO_POOL) {
