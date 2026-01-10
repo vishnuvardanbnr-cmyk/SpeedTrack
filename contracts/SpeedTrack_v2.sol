@@ -656,32 +656,38 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
         uint256 queueLen = targetPool.refundQueue.length;
         
         for (uint256 i = 0; i < queueLen && remaining > 0; i++) {
-            address investor = targetPool.refundQueue[i];
-            uint256 investorPrincipal = targetPool.investments[investor];
-            uint256 alreadyReturned = users[investor].capitalReturned;
-            
-            if (investorPrincipal > alreadyReturned) {
-                uint256 owed = investorPrincipal - alreadyReturned;
-                uint256 toReturn = owed > remaining ? remaining : owed;
-                
-                uint256 roiDeducted = 0;
-                uint256 pendingROI = users[investor].virtualROIBalance;
-                if (pendingROI > 0) {
-                    uint256 maxDeduction = (toReturn * 50) / 100;
-                    roiDeducted = pendingROI > maxDeduction ? maxDeduction : pendingROI;
-                    users[investor].virtualROIBalance -= roiDeducted;
-                    users[investor].roiDeductionApplied += roiDeducted;
-                }
-                
-                uint256 netReturn = toReturn - roiDeducted;
-                _creditVirtualBalance(investor, netReturn, "CapitalReturn");
-                users[investor].capitalReturned += toReturn;
-                targetPool.unpaidCapital -= toReturn;
-                remaining -= toReturn;
-                
-                _addTxRecord(investor, toReturn, TxType.Refund, _targetPoolIndex, 0);
-                emit CapitalReturned(investor, _targetPoolIndex, toReturn, roiDeducted);
-            }
+            remaining = _processInvestorRefund(targetPool, _targetPoolIndex, targetPool.refundQueue[i], remaining);
+        }
+    }
+    
+    function _processInvestorRefund(Pool storage _pool, uint256 _poolIndex, address _investor, uint256 _remaining) internal returns (uint256) {
+        uint256 investorPrincipal = _pool.investments[_investor];
+        uint256 alreadyReturned = users[_investor].capitalReturned;
+        
+        if (investorPrincipal <= alreadyReturned) return _remaining;
+        
+        uint256 owed = investorPrincipal - alreadyReturned;
+        uint256 toReturn = owed > _remaining ? _remaining : owed;
+        
+        uint256 roiDeducted = _deductROI(_investor, toReturn);
+        
+        _creditVirtualBalance(_investor, toReturn - roiDeducted, "CapitalReturn");
+        users[_investor].capitalReturned += toReturn;
+        _pool.unpaidCapital -= toReturn;
+        
+        _addTxRecord(_investor, toReturn, TxType.Refund, _poolIndex, 0);
+        emit CapitalReturned(_investor, _poolIndex, toReturn, roiDeducted);
+        
+        return _remaining - toReturn;
+    }
+    
+    function _deductROI(address _investor, uint256 _toReturn) internal returns (uint256 roiDeducted) {
+        uint256 pendingROI = users[_investor].virtualROIBalance;
+        if (pendingROI > 0) {
+            uint256 maxDeduction = (_toReturn * 50) / 100;
+            roiDeducted = pendingROI > maxDeduction ? maxDeduction : pendingROI;
+            users[_investor].virtualROIBalance -= roiDeducted;
+            users[_investor].roiDeductionApplied += roiDeducted;
         }
     }
 
