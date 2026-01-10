@@ -520,22 +520,19 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
         bool hasTarget = false;
         
         if (pools[_poolIndex].isGlobal) {
-            // Check if this is the FIRST global pool (no previous global pool)
-            bool isFirstGlobalPool = previousGlobalPoolIndex[_poolIndex] == NO_POOL;
-            
-            // Only bridge to personal pool from the FIRST global pool
-            if (isFirstGlobalPool) {
-                address investorRootLeader = findRootLeader(msg.sender);
-                if (investorRootLeader != address(0)) {
-                    uint256 personalPool = rootLeaderLastRefundablePool[investorRootLeader];
-                    if (personalPool != NO_POOL && !pools[personalPool].isGlobal && pools[personalPool].unpaidCapital > 0) {
-                        targetPool = personalPool;
-                        hasTarget = true;
-                    }
+            // First priority: Each team's personal pool until fully refunded
+            // This allows each team to get their personal pool refunded first
+            address investorRootLeader = findRootLeader(msg.sender);
+            if (investorRootLeader != address(0)) {
+                uint256 personalPool = rootLeaderLastRefundablePool[investorRootLeader];
+                if (personalPool != NO_POOL && !pools[personalPool].isGlobal && pools[personalPool].unpaidCapital > 0) {
+                    targetPool = personalPool;
+                    hasTarget = true;
                 }
             }
             
-            // For Global Pool 2+, refund previous global pools only (FCFS order)
+            // Second priority: Previous global pools in FCFS order
+            // Once personal pool is fully refunded, go to global chain
             if (!hasTarget) {
                 uint256 prevGlobalPool = previousGlobalPoolIndex[_poolIndex];
                 while (prevGlobalPool != NO_POOL) {
