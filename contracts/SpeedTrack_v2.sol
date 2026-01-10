@@ -49,10 +49,10 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
     uint256[] public maxInvestments;
 
     uint256 public constant DECIMALS = 1e18;
-    uint256 public constant INITIAL_POOL_SIZE = 10 * DECIMALS;
-    uint256 public constant INITIAL_GLOBAL_POOL_SIZE = 90 * DECIMALS;
+    uint256 public constant INITIAL_POOL_SIZE = 500 * DECIMALS;
+    uint256 public constant INITIAL_GLOBAL_POOL_SIZE = 40500 * DECIMALS;
     uint256 public constant POOL_MULTIPLIER = 3;
-    uint256 public constant PERSONAL_POOLS_LIMIT = 5;
+    uint256 public constant PERSONAL_POOLS_LIMIT = 4;
 
     address public reserveWallet;
     address public rewardWallet;
@@ -129,7 +129,7 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
     
     mapping(address => bool) public rootLeaderPersonalPoolBridged;
 
-    string public constant ADMIN_REFERRAL_CODE = "ADMIN2025";
+    string public constant ADMIN_REFERRAL_CODE = "SpeedTrack";
 
     mapping(string => address) public referralCodeToLeader;
     mapping(address => string) public leaderToReferralCode;
@@ -467,7 +467,7 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
         uint256 levelLimit = maxInvest - userCurrentInPool;
         if (availableAmount > levelLimit) availableAmount = levelLimit;
         
-        uint256 maxPoolShare = (pool.size * 2000) / 10000;
+        uint256 maxPoolShare = (pool.size * 10000) / 10000;
         if (userCurrentInPool >= maxPoolShare) return 0;
         uint256 shareLimit = maxPoolShare - userCurrentInPool;
         if (availableAmount > shareLimit) availableAmount = shareLimit;
@@ -577,241 +577,118 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
         if (pool.investments[msg.sender] == 0) {
             pool.investors.push(msg.sender);
         }
+        
         pool.investments[msg.sender] += _amount;
         pool.currentFilled += _amount;
+        pool.unpaidCapital += _amount;
+        userPoolInvestment[msg.sender][_poolIndex] += _amount;
         
         users[msg.sender].investedAmount += _amount;
-        userPoolInvestment[msg.sender][_poolIndex] += _amount;
-        if (users[msg.sender].lastROIDistributed == 0) {
-            users[msg.sender].lastROIDistributed = block.timestamp / 1 days;
+        
+        if (!pool.refundPresent[msg.sender]) {
+            pool.refundQueue.push(msg.sender);
+            pool.refundIndex[msg.sender] = pool.refundQueue.length - 1;
+            pool.refundPresent[msg.sender] = true;
         }
         
         _addTxRecord(msg.sender, _amount, TxType.Investment, _poolIndex, 0);
-        emit InvestmentMade(msg.sender, _poolIndex, _amount);
         
-        _createPendingBonusEntry(msg.sender, _amount);
-        _checkAndFulfillBonusEligibility(msg.sender, _amount);
+        _addBonusPendingEntry(msg.sender, _amount);
+        
+        emit InvestmentMade(msg.sender, _poolIndex, _amount);
         
         if (pool.currentFilled >= pool.size) {
             _processPoolFilled(_poolIndex);
         }
     }
-    
-    function _createPendingBonusEntry(address _investor, uint256 _amount) internal {
-        pendingBonusEntries.push(PendingBonusEntry({
-            investor: _investor,
-            investmentAmount: _amount,
-            deadline: block.timestamp + BONUS_ELIGIBILITY_WINDOW,
-            fulfilled: false
-        }));
-        userPendingBonusIndices[_investor].push(pendingBonusEntries.length - 1);
-        
-        emit BonusEligibilityPending(_investor, _amount, block.timestamp + BONUS_ELIGIBILITY_WINDOW);
-    }
-    
-    function _checkAndFulfillBonusEligibility(address _investor, uint256 _investmentAmount) internal {
+
+    function _distributeLevelIncomeInstant(address _investor, uint256 _totalLevelIncome) internal {
         address referrer = users[_investor].referrer;
-        if (referrer == address(0)) return;
         
-        uint256[] storage pendingIndices = userPendingBonusIndices[referrer];
+        for (uint256 level = 0; level < 12 && referrer != address(0); level++) {
+            uint256 levelAmt = (_totalLevelIncome * levelPercents[level]) / 10000;
+            
+            if (levelAmt > 0 && users[referrer].isActivated) {
+                _creditVirtualBalance(referrer, levelAmt, "LevelIncome");
+                levelIncome[referrer][level] += levelAmt;
+                totalLevelIncomeEarned[referrer] += levelAmt;
+                _addTxRecord(referrer, levelAmt, TxType.LevelIncome, 0, level + 1);
+                emit LevelIncomeDistributed(referrer, levelAmt, level + 1);
+            }
+            
+            referrer = users[referrer].referrer;
+        }
+    }
+
+    function _distributeSTToPreviousPool(uint256 _prevPoolIndex, uint256 _stAmount) internal {
+        if (_stAmount == 0 || _prevPoolIndex == NO_POOL) return;
         
-        for (uint256 i = 0; i < pendingIndices.length; i++) {
-            uint256 entryIndex = pendingIndices[i];
-            PendingBonusEntry storage entry = pendingBonusEntries[entryIndex];
-            
-            if (entry.fulfilled || block.timestamp > entry.deadline) continue;
-            
-            if (_investmentAmount >= entry.investmentAmount) {
-                entry.fulfilled = true;
-                uint256 eligibleReward = entry.investmentAmount;
-                
-                if (!isInBonusEligibleList[referrer]) {
-                    bonusEligibleUsers.push(referrer);
-                    isInBonusEligibleList[referrer] = true;
+        Pool storage prevPool = pools[_prevPoolIndex];
+        uint256 investorCount = prevPool.investors.length;
+        if (investorCount == 0) return;
+        
+        uint256 poolTotalInvestment = prevPool.currentFilled;
+        if (poolTotalInvestment == 0) return;
+        
+        for (uint256 i = 0; i < investorCount; i++) {
+            address investor = prevPool.investors[i];
+            uint256 investorShare = prevPool.investments[investor];
+            if (investorShare > 0) {
+                uint256 stShare = (_stAmount * investorShare) / poolTotalInvestment;
+                if (stShare > 0) {
+                    try stToken.addLiquidityAndMint(investor, stShare) {
+                        emit STTokensDistributed(investor, stShare);
+                    } catch {}
                 }
-                bonusEligibleAmount[referrer] += eligibleReward;
-                
-                emit BonusEligibilityConfirmed(referrer, eligibleReward);
             }
         }
     }
-    
-    function distributeBonusPool() external onlyOwner nonReentrant {
-        uint256 eligibleCount = bonusEligibleUsers.length;
-        require(eligibleCount > 0, "No eligible users");
-        require(bonusPoolBalance > 0, "Bonus pool empty");
-        
-        uint256 totalEligibleAmount = 0;
-        for (uint256 i = 0; i < eligibleCount; i++) {
-            totalEligibleAmount += bonusEligibleAmount[bonusEligibleUsers[i]];
-        }
-        
-        uint256 distributionAmount = bonusPoolBalance < totalEligibleAmount ? bonusPoolBalance : totalEligibleAmount;
-        uint256 distributed = 0;
-        
-        for (uint256 i = 0; i < eligibleCount; i++) {
-            address user = bonusEligibleUsers[i];
-            uint256 userEligible = bonusEligibleAmount[user];
-            uint256 userShare = (userEligible * distributionAmount) / totalEligibleAmount;
-            
-            if (userShare > userEligible) userShare = userEligible;
-            
-            if (userShare > 0) {
-                _creditVirtualBalance(user, userShare, "BonusPool");
-                distributed += userShare;
-                emit BonusReceived(user, userShare);
-            }
-            
-            bonusEligibleAmount[user] = 0;
-            isInBonusEligibleList[user] = false;
-        }
-        
-        bonusPoolBalance -= distributed;
-        delete bonusEligibleUsers;
-        
-        emit BonusPoolDistributed(distributed, eligibleCount);
-    }
 
-    function distributeVirtualROI(address[] calldata _users, uint256[] calldata _amounts) external onlyOwner {
-        if (_users.length != _amounts.length) revert LengthMismatch();
-        uint256 today = block.timestamp / 1 days;
-
-        for (uint256 i = 0; i < _users.length; i++) {
-            User storage user = users[_users[i]];
-            if (user.capitalReturned >= user.investedAmount) revert CapitalAlreadyReturned();
-            user.virtualROIBalance += _amounts[i];
-            user.totalROIDistributed += _amounts[i];
-            user.lastROIDistributed = today;
-            emit ROIVirtualAdded(_users[i], _amounts[i], today);
-        }
-    }
-
-    function claimROI() external nonReentrant {
-        User storage user = users[msg.sender];
-        if (user.virtualROIBalance == 0) revert NoROI();
-        uint256 amount = user.virtualROIBalance;
-        user.virtualROIBalance = 0;
-        _creditVirtualBalance(msg.sender, amount, "ROIClaim");
-        _addTxRecord(msg.sender, amount, TxType.ROIClaim, 0, 0);
-        emit ROIClaimed(msg.sender, amount, block.timestamp);
-    }
-
-    function _distributeLevelIncomeInstant(address _investor, uint256 _amount) internal {
-        address upline = users[_investor].referrer;
-        for (uint256 lvl = 0; lvl < levelPercents.length && upline != address(0); lvl++) {
-            uint256 amt = (_amount * levelPercents[lvl]) / 10000;
-            if (amt > 0) {
-                _creditVirtualBalance(upline, amt, "LevelIncome");
-                _addTxRecord(upline, amt, TxType.LevelIncome, 0, lvl + 1);
-                levelIncome[upline][lvl] += amt;
-                totalLevelIncomeEarned[upline] += amt;
-                emit LevelIncomeDistributed(upline, amt, lvl + 1);
-            }
-            upline = users[upline].referrer;
-        }
-    }
-
-    function _distributeFCFSReturn(uint256 _prevPoolIndex, uint256 _returnAmount) internal {
-        if (_prevPoolIndex >= pools.length) revert PrevPoolInvalid();
-        if (pools[_prevPoolIndex].unpaidCapital == 0 || pools[_prevPoolIndex].refundQueue.length == 0) {
-            _updateRootLeaderRefundablePool(_prevPoolIndex);
-            return;
-        }
+    function _distributeFCFSReturn(uint256 _targetPoolIndex, uint256 _returnAmount) internal {
+        if (_returnAmount == 0 || _targetPoolIndex == NO_POOL) return;
+        
+        Pool storage targetPool = pools[_targetPoolIndex];
+        if (targetPool.unpaidCapital == 0) return;
         
         uint256 remaining = _returnAmount;
-        uint256 qIdx = 0;
+        uint256 queueLen = targetPool.refundQueue.length;
         
-        while (remaining > 0 && qIdx < pools[_prevPoolIndex].refundQueue.length) {
-            address investor = pools[_prevPoolIndex].refundQueue[qIdx];
-            uint256 owed = pools[_prevPoolIndex].investments[investor];
-            User storage user = users[investor];
-            uint256 stillOwed = user.investedAmount > user.capitalReturned ? 
-                                user.investedAmount - user.capitalReturned : 0;
+        for (uint256 i = 0; i < queueLen && remaining > 0; i++) {
+            address investor = targetPool.refundQueue[i];
+            uint256 investorPrincipal = targetPool.investments[investor];
+            uint256 alreadyReturned = users[investor].capitalReturned;
             
-            if (stillOwed == 0 || owed == 0) { qIdx++; continue; }
-            
-            uint256 payable_ = stillOwed < remaining ? stillOwed : remaining;
-            if (payable_ > owed) payable_ = owed;
-            
-            uint256 roiDeduction = 0;
-            if (user.virtualROIBalance > 0) {
-                uint256 deductionRate = (payable_ * 10000) / user.investedAmount;
-                roiDeduction = (user.virtualROIBalance * deductionRate) / 10000;
-                if (roiDeduction > user.virtualROIBalance) roiDeduction = user.virtualROIBalance;
-                user.virtualROIBalance -= roiDeduction;
-                user.roiDeductionApplied += roiDeduction;
-            }
-            
-            _creditVirtualBalance(investor, payable_, "CapitalReturn");
-            user.capitalReturned += payable_;
-            pools[_prevPoolIndex].investments[investor] -= payable_;
-            pools[_prevPoolIndex].unpaidCapital -= payable_;
-            remaining -= payable_;
-            
-            _addTxRecord(investor, payable_, TxType.Refund, _prevPoolIndex, 0);
-            emit CapitalReturned(investor, _prevPoolIndex, payable_, roiDeduction);
-            
-            if (pools[_prevPoolIndex].investments[investor] == 0) {
-                _removeFromRefundQueue(_prevPoolIndex, qIdx);
-            } else {
-                qIdx++;
+            if (investorPrincipal > alreadyReturned) {
+                uint256 owed = investorPrincipal - alreadyReturned;
+                uint256 toReturn = owed > remaining ? remaining : owed;
+                
+                uint256 roiDeducted = 0;
+                uint256 pendingROI = users[investor].virtualROIBalance;
+                if (pendingROI > 0) {
+                    uint256 maxDeduction = (toReturn * 50) / 100;
+                    roiDeducted = pendingROI > maxDeduction ? maxDeduction : pendingROI;
+                    users[investor].virtualROIBalance -= roiDeducted;
+                    users[investor].roiDeductionApplied += roiDeducted;
+                }
+                
+                uint256 netReturn = toReturn - roiDeducted;
+                _creditVirtualBalance(investor, netReturn, "CapitalReturn");
+                users[investor].capitalReturned += toReturn;
+                targetPool.unpaidCapital -= toReturn;
+                remaining -= toReturn;
+                
+                _addTxRecord(investor, toReturn, TxType.Refund, _targetPoolIndex, 0);
+                emit CapitalReturned(investor, _targetPoolIndex, toReturn, roiDeducted);
             }
         }
-        
-        if (pools[_prevPoolIndex].unpaidCapital == 0) {
-            _updateRootLeaderRefundablePool(_prevPoolIndex);
-        }
-    }
-    
-    function _updateRootLeaderRefundablePool(uint256 _exhaustedPoolIndex) internal {
-        address rootLeader = poolToRootLeader[_exhaustedPoolIndex];
-        if (rootLeader == address(0)) return;
-        if (rootLeaderLastRefundablePool[rootLeader] != _exhaustedPoolIndex) return;
-        
-        uint256[] storage leaderPools = rootLeaderPools[rootLeader];
-        for (uint256 i = leaderPools.length; i > 0; i--) {
-            uint256 poolIdx = leaderPools[i - 1];
-            if (poolIdx < _exhaustedPoolIndex && pools[poolIdx].unpaidCapital > 0) {
-                rootLeaderLastRefundablePool[rootLeader] = poolIdx;
-                return;
-            }
-        }
-        rootLeaderLastRefundablePool[rootLeader] = NO_POOL;
-    }
-    
-    function _removeFromRefundQueue(uint256 _poolIdx, uint256 _queueIdx) internal {
-        Pool storage pool = pools[_poolIdx];
-        if (_queueIdx >= pool.refundQueue.length) return;
-        
-        address investor = pool.refundQueue[_queueIdx];
-        address lastInvestor = pool.refundQueue[pool.refundQueue.length - 1];
-        
-        pool.refundQueue[_queueIdx] = lastInvestor;
-        pool.refundIndex[lastInvestor] = _queueIdx;
-        
-        pools[_poolIdx].refundQueue.pop();
-        pools[_poolIdx].refundPresent[investor] = false;
-    }
-
-    function _distributeSTToPreviousPool(uint256 _prevPoolIndex, uint256 _usdtAmount) internal {
-        if (_prevPoolIndex >= pools.length) revert PrevPoolInvalid();
-        Pool storage prevPool = pools[_prevPoolIndex];
-        address recipient = prevPool.refundQueue.length > 0 ? prevPool.refundQueue[0] : address(this);
-
-        usdtToken.approve(address(stToken), 0);
-        usdtToken.approve(address(stToken), _usdtAmount);
-        stToken.addLiquidityAndMint(recipient, _usdtAmount);
-        emit STTokensDistributed(recipient, _usdtAmount);
     }
 
     function _processPoolFilled(uint256 _poolIndex) internal {
-        if (_poolIndex >= pools.length) revert InvalidPool();
         Pool storage pool = pools[_poolIndex];
-        pool.unpaidCapital = pool.size;
-
+        
         for (uint256 i = 0; i < pool.investors.length; i++) {
             address inv = pool.investors[i];
-            if (!pool.refundPresent[inv] && pool.investments[inv] > 0) {
+            if (!pool.refundPresent[inv]) {
                 pool.refundQueue.push(inv);
                 pool.refundIndex[inv] = pool.refundQueue.length - 1;
                 pool.refundPresent[inv] = true;
@@ -942,30 +819,116 @@ contract SpeedTrack is Ownable, ReentrancyGuard {
     function getVirtualBalance(address _user) external view returns (uint256) { return virtualBalance[_user]; }
     function getDirectReferralCount(address _user) external view returns (uint256) { return directReferrals[_user].length; }
     function getDirectReferralAt(address _user, uint256 _index) external view returns (address) { return directReferrals[_user][_index]; }
-    function getLevelTeamCountAt(address _user, uint256 _level) external view returns (uint256) { return levelTeamCount[_user][_level]; }
-    function getLevelIncomeAt(address _user, uint256 _level) external view returns (uint256) { return levelIncome[_user][_level]; }
+    function getRootLeaderPoolCount(address _leader) external view returns (uint256) { return rootLeaderPools[_leader].length; }
+    function getUserPoolInvestment(address _user, uint256 _poolIndex) external view returns (uint256) { return userPoolInvestment[_user][_poolIndex]; }
     function getUserTxRecordCount(address _user) external view returns (uint256) { return userTxRecords[_user].length; }
     function getUserTxRecordAt(address _user, uint256 _index) external view returns (uint256 amount, uint256 timestamp, TxType txType, uint256 poolIndex, uint256 level) {
         TxRecord storage r = userTxRecords[_user][_index];
         return (r.amount, r.timestamp, r.txType, r.poolIndex, r.level);
     }
-    function getRootLeaderPoolAt(address _leader, uint256 _index) external view returns (uint256) { return rootLeaderPools[_leader][_index]; }
-    function getRootLeaderPoolCount(address _leader) external view returns (uint256) { return rootLeaderPools[_leader].length; }
-    function getPoolInvestment(uint256 _poolIndex, address _investor) external view returns (uint256) { return pools[_poolIndex].investments[_investor]; }
-    function getBonusEligibleCount() external view returns (uint256) { return bonusEligibleUsers.length; }
-    function getBonusEligibleUserAt(uint256 _index) external view returns (address) { return bonusEligibleUsers[_index]; }
-    function getPendingBonusCount() external view returns (uint256) { return pendingBonusEntries.length; }
-    function getUserPendingBonusCount(address _user) external view returns (uint256) { return userPendingBonusIndices[_user].length; }
-    function getUserPendingBonusIndexAt(address _user, uint256 _index) external view returns (uint256) { return userPendingBonusIndices[_user][_index]; }
-    
-    // Compact getters for Viewer (reduces stack depth)
-    function getUserActivationLevel(address _user) external view returns (uint256) { return users[_user].activationLevel; }
-    function getUserFlags(address _user) external view returns (bool isActivated, bool profileCompleted) { return (users[_user].isActivated, users[_user].profileCompleted); }
-    function getUserFinancials(address _user) external view returns (uint256 investedAmount, uint256 capitalReturned) { return (users[_user].investedAmount, users[_user].capitalReturned); }
-    function getPoolCore(uint256 _poolIndex) external view returns (uint256 size, uint256 filled) { return (pools[_poolIndex].size, pools[_poolIndex].currentFilled); }
+    function getLevelTeamCount(address _user, uint256 _level) external view returns (uint256) { return levelTeamCount[_user][_level]; }
+    function getLevelIncome(address _user, uint256 _level) external view returns (uint256) { return levelIncome[_user][_level]; }
     function getPendingBonusEntry(uint256 _index) external view returns (uint256 investmentAmount, uint256 deadline, bool fulfilled) { 
         PendingBonusEntry storage e = pendingBonusEntries[_index];
         return (e.investmentAmount, e.deadline, e.fulfilled);
+    }
+
+    // ============ BONUS POOL FUNCTIONS ============
+    
+    function _addBonusPendingEntry(address _investor, uint256 _investmentAmount) internal {
+        uint256 deadline = block.timestamp + BONUS_ELIGIBILITY_WINDOW;
+        pendingBonusEntries.push(PendingBonusEntry({
+            investor: _investor,
+            investmentAmount: _investmentAmount,
+            deadline: deadline,
+            fulfilled: false
+        }));
+        userPendingBonusIndices[_investor].push(pendingBonusEntries.length - 1);
+        emit BonusEligibilityPending(_investor, _investmentAmount, deadline);
+    }
+
+    function confirmBonusEligibility(uint256[] calldata _entryIndices) external {
+        for (uint256 i = 0; i < _entryIndices.length; i++) {
+            uint256 idx = _entryIndices[i];
+            if (idx >= pendingBonusEntries.length) continue;
+            
+            PendingBonusEntry storage entry = pendingBonusEntries[idx];
+            if (entry.fulfilled) continue;
+            if (block.timestamp > entry.deadline) continue;
+            
+            entry.fulfilled = true;
+            address investor = entry.investor;
+            uint256 amount = entry.investmentAmount;
+            
+            if (!isInBonusEligibleList[investor]) {
+                bonusEligibleUsers.push(investor);
+                isInBonusEligibleList[investor] = true;
+            }
+            bonusEligibleAmount[investor] += amount;
+            
+            emit BonusEligibilityConfirmed(investor, amount);
+        }
+    }
+
+    function distributeBonusPool() external onlyOwner {
+        uint256 totalEligible = 0;
+        for (uint256 i = 0; i < bonusEligibleUsers.length; i++) {
+            totalEligible += bonusEligibleAmount[bonusEligibleUsers[i]];
+        }
+        
+        if (totalEligible == 0 || bonusPoolBalance == 0) return;
+        
+        uint256 distributed = 0;
+        for (uint256 i = 0; i < bonusEligibleUsers.length; i++) {
+            address user = bonusEligibleUsers[i];
+            uint256 userAmount = bonusEligibleAmount[user];
+            if (userAmount > 0) {
+                uint256 share = (bonusPoolBalance * userAmount) / totalEligible;
+                if (share > 0) {
+                    _creditVirtualBalance(user, share, "BonusPool");
+                    distributed += share;
+                    emit BonusReceived(user, share);
+                }
+                bonusEligibleAmount[user] = 0;
+            }
+        }
+        
+        bonusPoolBalance -= distributed;
+        delete bonusEligibleUsers;
+        
+        emit BonusPoolDistributed(distributed, bonusEligibleUsers.length);
+    }
+
+    // ============ ROI FUNCTIONS ============
+    
+    function distributeROI(address[] calldata _users, uint256[] calldata _amounts) external onlyOwner {
+        if (_users.length != _amounts.length) revert LengthMismatch();
+        
+        for (uint256 i = 0; i < _users.length; i++) {
+            address user = _users[i];
+            uint256 amount = _amounts[i];
+            
+            if (amount > 0 && users[user].isActivated) {
+                users[user].virtualROIBalance += amount;
+                users[user].totalROIDistributed += amount;
+                users[user].lastROIDistributed = block.timestamp;
+                emit ROIVirtualAdded(user, amount, block.timestamp / 1 days);
+            }
+        }
+    }
+
+    function claimROI() external nonReentrant {
+        User storage user = users[msg.sender];
+        if (!user.isActivated) revert NotActivated();
+        
+        uint256 claimable = user.virtualROIBalance;
+        if (claimable == 0) revert NoROI();
+        
+        user.virtualROIBalance = 0;
+        _creditVirtualBalance(msg.sender, claimable, "ROIClaim");
+        
+        _addTxRecord(msg.sender, claimable, TxType.ROIClaim, 0, 0);
+        emit ROIClaimed(msg.sender, claimable, block.timestamp);
     }
 
     // ============ ADMIN FUNCTIONS ============
