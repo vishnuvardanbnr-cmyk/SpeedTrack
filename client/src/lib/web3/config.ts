@@ -1,7 +1,7 @@
 // Contract addresses with fallbacks for BSC Testnet
 export const CONTRACTS = {
-  SPEEDTRACK: (import.meta.env.VITE_SPEEDTRACK_ADDRESS || '0xFD40657eaf399d2aEa60D717EeA60fb19C178008') as `0x${string}`,
-  SPEEDTRACK_VIEWER: (import.meta.env.VITE_SPEEDTRACK_VIEWER_ADDRESS || '0x4fF797D6290e87Bf1b22a66659DF6f5F50998d39') as `0x${string}`,
+  SPEEDTRACK: (import.meta.env.VITE_SPEEDTRACK_ADDRESS || '0xdeF28FC56Df4B9d22E4ed80D1F0bc0601b989E07') as `0x${string}`,
+  SPEEDTRACK_VIEWER: (import.meta.env.VITE_SPEEDTRACK_VIEWER_ADDRESS || '0x092270e7D62bEEA8350a9DbC1B430B7cd9D0B078') as `0x${string}`,
   STTOKEN: (import.meta.env.VITE_STTOKEN_ADDRESS || '0xb0eA5B2F8C6fDa3204AEE79f593Ff4D51b6e7D4E') as `0x${string}`,
   USDT: (import.meta.env.VITE_USDT_ADDRESS || '0x0D3E80cBc9DDC0a3Fdee912b99C50cd0b5761eE3') as `0x${string}`,
 };
